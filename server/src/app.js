@@ -98,7 +98,7 @@ export function createApp(config) {
 
   // Webhook MUST receive raw unparsed bytes BEFORE express.json() for HMAC-SHA256 verification
   app.post(
-    '/api/webhook/payment',
+    ['/api/webhook/payment', '/api/youpi-webhook'],
     express.raw({ type: 'application/json', limit: '256kb' }),
     (req, res) => {
       const rawBuffer = Buffer.isBuffer(req.body) ? req.body : Buffer.from(req.body || '');
@@ -259,6 +259,11 @@ export function createApp(config) {
       ].join('\n  ')
     });
     res.type('text/html; charset=utf-8').send(html);
+  });
+
+  app.get('/payment-success', (req, res) => {
+    const orderId = String(req.query.orderId || '').trim();
+    return res.redirect(302, orderId ? `/print?orderId=${encodeURIComponent(orderId)}` : '/print');
   });
 
   app.get('/print/index.html', (req, res) => res.redirect(301, '/print'));

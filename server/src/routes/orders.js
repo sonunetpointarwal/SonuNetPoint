@@ -90,6 +90,26 @@ export function createOrderRoutes({ db, fileStore, config, uploadMiddleware, pro
     }
   });
 
+  router.post('/create-payment', async (req, res) => {
+    try {
+      const orderId = String(req.body?.orderId || '').trim();
+      if (!orderId) return res.status(400).json({ error: 'orderId is required.' });
+      const order = db.getOrder(orderId);
+      if (!order) return res.status(404).json({ error: 'Order not found.' });
+      if (order.status !== 'unpaid') {
+        return res.status(409).json({ error: `Order cannot be paid in status '${order.status}'.`, status: order.status });
+      }
+      const session = await createPaymentSession(order, config);
+      db.setOrderPaymentInfo(order.id, {
+        paymentId: session.paymentId,
+        paymentStatus: session.status
+      });
+      return res.json(session);
+    } catch (err) {
+      return res.status(502).json({ error: err.message || 'Unable to initiate payment.' });
+    }
+  });
+
   router.post('/orders/:id/pay', async (req, res) => {
     try {
       const order = db.getOrder(req.params.id);

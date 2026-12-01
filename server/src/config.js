@@ -81,7 +81,7 @@ export function getConfig(overrides = {}) {
     paymentMode: (env.PAYMENT_MODE || 'mock').trim().toLowerCase(),
     mockUpiVpa: (env.MOCK_UPI_VPA || 'cafe@upi').trim(),
     mockPayeeName: (env.MOCK_PAYEE_NAME || env.CAFE_NAME || 'Sonu Net Point').trim(),
-    youpiApiUrl: (env.YOUPI_API_URL || 'http://localhost:6100').replace(/\/+$/, ''),
+    youpiApiUrl: (env.YOUPI_GATEWAY_URL || env.YOUPI_API_URL || 'http://localhost:6100').replace(/\/+$/, ''),
     youpiMerchantId: (env.YOUPI_MERCHANT_ID || '').trim(),
     youpiMerchantKey: (env.YOUPI_MERCHANT_KEY || '').trim(),
     youpiWebhookSecret: (env.YOUPI_WEBHOOK_SECRET || '').trim(),
