@@ -9,8 +9,8 @@ export const A4_WIDTH_PT = 21.0 * CM_TO_PT;  // ~595.28 pt
 export const A4_HEIGHT_PT = 29.7 * CM_TO_PT; // ~841.89 pt
 
 export const CARD_DIMENSIONS_CM = {
-  actual: { w: 8.6, h: 5.4 },
-  large: { w: 12.5, h: 7.8 }
+  actual: { w: 8.6, h: 4.5 },
+  large: { w: 9.4, h: 5.9 }
 };
 
 export const PASSPORT_CM = { w: 3.5, h: 4.5 };
@@ -89,19 +89,20 @@ export function computeA4Layout({ docType, sizeMode = 'actual', photoLayout = 'p
   }
 
   // ID Cards: Aadhaar, PAN, Driving Licence, Voter ID
+  // Horizontal side-by-side (Front LEFT, Back RIGHT) near top of A4
   const dimCm = CARD_DIMENSIONS_CM[sizeMode] || CARD_DIMENSIONS_CM.actual;
   const cardW = dimCm.w * CM_TO_PT;
   const cardH = dimCm.h * CM_TO_PT;
-  const x = (A4_WIDTH_PT - cardW) / 2;
+  const topY = 1.6 * CM_TO_PT;
 
   if (hasBack) {
-    const gapY = 1.6 * CM_TO_PT;
-    const totalBlockH = cardH * 2 + gapY;
-    const topY = Math.max(2.0 * CM_TO_PT, (A4_HEIGHT_PT - totalBlockH) / 2 - 2.0 * CM_TO_PT);
-    boxes.push({ side: 'front', x, y: topY, w: cardW, h: cardH, fit: 'fill' });
-    boxes.push({ side: 'back', x, y: topY + cardH + gapY, w: cardW, h: cardH, fit: 'fill' });
+    const gapX = 0.3 * CM_TO_PT;
+    const totalW = cardW * 2 + gapX;
+    const startX = (A4_WIDTH_PT - totalW) / 2;
+    boxes.push({ side: 'front', x: startX, y: topY, w: cardW, h: cardH, fit: 'fill' });
+    boxes.push({ side: 'back', x: startX + cardW + gapX, y: topY, w: cardW, h: cardH, fit: 'fill' });
   } else {
-    const topY = 4.0 * CM_TO_PT;
+    const x = (A4_WIDTH_PT - cardW) / 2;
     boxes.push({ side: 'front', x, y: topY, w: cardW, h: cardH, fit: 'fill' });
   }
 
@@ -174,15 +175,36 @@ export function renderA4Preview(previewCanvas, sides, options) {
     };
     const placed = drawFitted(ctx, imgCanvas, scaled);
 
-    // Subtle hairline border for card cutting alignment
+    // Crisp border around each card
     if (options.docType !== 'single_page') {
       ctx.save();
       ctx.filter = 'none';
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.2;
       ctx.strokeRect(placed.x, placed.y, placed.w, placed.h);
       ctx.restore();
     }
+  }
+
+  // Center double/dashed fold-cut line between Front (left) and Back (right)
+  if (boxes.length === 2 && options.docType !== 'single_page' && options.docType !== 'photo') {
+    const b0 = boxes[0];
+    const b1 = boxes[1];
+    const midX = ((b0.x + b0.w + b1.x) / 2) * ptScale;
+    const yTop = b0.y * ptScale;
+    const yBot = (b0.y + b0.h) * ptScale;
+    ctx.save();
+    ctx.filter = 'none';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    ctx.moveTo(midX - 1.5, yTop);
+    ctx.lineTo(midX - 1.5, yBot);
+    ctx.moveTo(midX + 1.5, yTop);
+    ctx.lineTo(midX + 1.5, yBot);
+    ctx.stroke();
+    ctx.restore();
   }
   ctx.restore();
 }

@@ -218,7 +218,7 @@ export function renderPrintPageBody({ siteSettings }) {
           <div class="pill-group">
             <label class="pill-option">
               <input type="radio" name="sizeMode" value="actual" checked class="visually-hidden">
-              <span>Asli Card Size (8.6 × 5.4 cm)</span>
+              <span>Asli Card Size (8.6 × 4.5 cm)</span>
             </label>
             <label class="pill-option">
               <input type="radio" name="sizeMode" value="large" class="visually-hidden">
