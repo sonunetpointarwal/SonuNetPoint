@@ -583,10 +583,11 @@
   cursor: pointer;
 }
 
-.pill-option span {
+.pill-option > span {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 0.25rem;
   min-block-size: 46px;
   padding: 0.5rem 0.75rem;
   border-radius: 12px;
