@@ -234,8 +234,10 @@ export function renderFooter({ siteSettings, footerCategories = [] }) {
     { href: socials.instagram, label: 'Instagram' }
   ].filter((s) => s.href);
 
-  const phoneDisplay = siteSettings.contactPhone || 'Counter Visit / Update in Settings';
-  const waDisplay = siteSettings.contactWhatsapp || 'WhatsApp Number Placeholder';
+  const phoneDisplay = siteSettings.contactPhone || '9801854128';
+  const waDisplay = siteSettings.contactWhatsapp || '9801854128';
+  const waDigits = waDisplay.replace(/\D/g, '');
+  const waHref = waDigits.length === 10 ? `https://wa.me/91${waDigits}` : `https://wa.me/${waDigits}`;
 
   return `<footer class="site-footer">
     <div class="footer-grid">
@@ -251,26 +253,36 @@ export function renderFooter({ siteSettings, footerCategories = [] }) {
           </div>
         </div>
         <p class="footer-copy">${escapeHtml(siteSettings.cafeName)} — Local cyber cafe portal &amp; instant self-service document print counter at ${escapeHtml(siteSettings.contactAddress)}.</p>
+
+        <h3 style="margin-top: 0.75rem;">Contact &amp; Connect</h3>
+        <ul class="footer-contact-list">
+          <li>
+            <strong>Location:</strong> ${escapeHtml(siteSettings.contactAddress)}
+            <a href="https://www.google.com/maps/place/Sonu+net+point/@25.2173555,84.837391,18z/data=!4m14!1m7!3m6!1s0x398d498876501ee1:0x765c9fed0008537b!2sSonu+net+point!8m2!3d25.2173215!4d84.8373856!16s%2Fg%2F11jb4hzkkx!3m5!1s0x398d498876501ee1:0x765c9fed0008537b!8m2!3d25.2173215!4d84.8373856!16s%2Fg%2F11jb4hzkkx?entry=ttu&amp;g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="btn-pill btn-white btn-sm" style="margin-left: 0.35rem; min-height: 28px; padding: 0.2rem 0.65rem; font-size: 0.76rem; background: #FFCE62;">📍 Map ↗</a>
+          </li>
+          <li><strong>Phone:</strong> <a href="tel:${escapeHtml(phoneDisplay)}">${escapeHtml(phoneDisplay)}</a></li>
+          <li><strong>WhatsApp:</strong> <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(waDisplay)}</a></li>
+          ${siteSettings.contactEmail ? `<li><strong>Email:</strong> <a href="mailto:${escapeHtml(siteSettings.contactEmail)}">${escapeHtml(siteSettings.contactEmail)}</a></li>` : ''}
+        </ul>
+        ${socialLinks.length ? `<div class="footer-socials">${socialLinks.map((s) => `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a>`).join('')}</div>` : ''}
       </div>
 
       <div class="footer-col">
         <h3>Categories &amp; Services</h3>
-        <ul class="footer-links">
+        <ul class="footer-links footer-links-compact">
           <li><a href="/">Home</a></li>
           ${footerCategories.slice(0, 7).map((c) => `<li><a href="/category/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}
-          <li><a href="/print">Self-Service Print (/print)</a></li>
+          <li><a href="/print">Self-Service Print</a></li>
         </ul>
       </div>
 
       <div class="footer-col">
-        <h3>Contact &amp; Connect</h3>
-        <ul class="footer-contact-list">
-          <li><strong>Location:</strong> ${escapeHtml(siteSettings.contactAddress)}</li>
-          <li><strong>Phone:</strong> ${escapeHtml(phoneDisplay)}</li>
-          <li><strong>WhatsApp:</strong> ${escapeHtml(waDisplay)}</li>
-          ${siteSettings.contactEmail ? `<li><strong>Email:</strong> <a href="mailto:${escapeHtml(siteSettings.contactEmail)}">${escapeHtml(siteSettings.contactEmail)}</a></li>` : ''}
-        </ul>
-        ${socialLinks.length ? `<div class="footer-socials">${socialLinks.map((s) => `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a>`).join('')}</div>` : ''}
+        <div class="dev-credit-box">
+          <span class="pill-chip chip-white">👨‍💻 Developed By</span>
+          <strong class="dev-name">AMIT KUMAR</strong>
+          <p class="dev-sub">Full-Stack Web &amp; AI Machine Learning Engineer</p>
+          <a href="https://amitkumar2801.github.io/its.Portfolio/" target="_blank" rel="noopener noreferrer" class="btn-pill btn-orange btn-sm">Visit Portfolio ↗</a>
+        </div>
       </div>
     </div>
 
