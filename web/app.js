@@ -577,6 +577,11 @@ el.btnPayPrint.addEventListener('click', async () => {
       throw new Error(payData.error || 'Payment initialize karne mein error');
     }
 
+    if (payData.mode === 'youpi' && payData.checkoutUrl) {
+      window.location.href = payData.checkoutUrl;
+      return;
+    }
+
     el.orderIdDisplay.textContent = orderData.orderId;
     el.payAmountDisplay.textContent = `₹${Number(payData.amount || orderData.amount).toFixed(2)}`;
 
@@ -615,11 +620,6 @@ el.btnPayPrint.addEventListener('click', async () => {
       nextUrl.searchParams.set('orderId', orderData.orderId);
       window.history.replaceState({}, '', nextUrl.toString());
     } catch {}
-
-    if (payData.mode === 'youpi' && payData.checkoutUrl) {
-      window.location.href = payData.checkoutUrl;
-      return;
-    }
 
     goToStep(4);
     startStatusPolling(orderData.orderId);
