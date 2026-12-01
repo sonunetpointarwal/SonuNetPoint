@@ -120,8 +120,9 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
 .brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.55rem;
   text-decoration: none;
+  flex: 1;
   min-width: 0;
 }
 
@@ -172,13 +173,11 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
 }
 
 .brand-title {
-  font-size: 1.15rem;
+  font-size: clamp(0.98rem, 3.6vw, 1.15rem);
   font-weight: 700;
-  line-height: 1.1;
+  line-height: 1.15;
   color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
 }
 
 .brand-tagline {
@@ -187,6 +186,16 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+@media (max-width: 480px) {
+  .brand-logo-wrap {
+    width: 38px;
+    height: 38px;
+  }
+  .brand-tagline {
+    display: none;
+  }
 }
 
 .primary-nav {
