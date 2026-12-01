@@ -77,7 +77,7 @@ export function getConfig(overrides = {}) {
     contactAddress: (env.CONTACT_ADDRESS || 'Kinjer, Arwal, Bihar').trim(),
     contactPhone: (env.CONTACT_PHONE || '9801854128').trim(),
     contactWhatsapp: (env.CONTACT_WHATSAPP || '9801854128').trim(),
-    contactEmail: (env.CONTACT_EMAIL || '').trim(),
+    contactEmail: (env.CONTACT_EMAIL || 'sonunetpointarwal@gmail.com').trim(),
     paymentMode: (env.PAYMENT_MODE || 'mock').trim().toLowerCase(),
     mockUpiVpa: (env.MOCK_UPI_VPA || 'cafe@upi').trim(),
     mockPayeeName: (env.MOCK_PAYEE_NAME || env.CAFE_NAME || 'Sonu Net Point').trim(),
