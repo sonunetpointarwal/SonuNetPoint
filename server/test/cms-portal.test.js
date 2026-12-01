@@ -1,0 +1,218 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { getConfig } from '../src/config.js';
+import { createApp } from '../src/app.js';
+import { seedAdminFromConfig } from '../src/scripts/seed-admin.js';
+import { AD_SLOT_DEFINITIONS } from '../src/services/adSlots.js';
+
+function makeTinyPngBuffer() {
+  // Valid 1x1 PNG header + bytes for magic-byte upload validation
+  return Buffer.from(
+    '89504e470d0a1a0a0000000d4948445200000001000000010802000000907753de' +
+    '0000000c49444154789c63f8cf0000000300015e0a2f5b0000000049454e44ae426082',
+    'hex'
+  );
+}
+
+test('Public portal empty-state UI, hidden admin isolation, CMS workflow, XSS sanitization, schema.org JobPosting, and AdSlot toggles', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'cms-portal-test-'));
+  const config = getConfig({
+    NODE_ENV: 'test',
+    PUBLIC_URL: 'https://sonunetpoint.example',
+    DB_PATH: path.join(tmpRoot, 'test.sqlite'),
+    UPLOAD_TMP_DIR: path.join(tmpRoot, 'tmp_uploads'),
+    PUBLIC_UPLOADS_DIR: path.join(tmpRoot, 'public_uploads'),
+    ADMIN_PATH: '/sn-secret-cms-42',
+    ADMIN_USERNAME: 'cmsadmin',
+    ADMIN_PASSWORD: 'StrongCmsPassword!2026',
+    ADMIN_SESSION_SECRET: 'cms-session-secret-0123456789abcdef',
+    PAYMENT_MODE: 'mock'
+  });
+
+  const { app, db } = createApp(config);
+  await seedAdminFromConfig(db, config);
+
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const adminApi = `${baseUrl}${config.adminApiPath}`;
+
+  try {
+    // 1. Fresh homepage is data-driven EMPTY ("Abhi koi update nahi"), no fake posts, no ads, no admin links
+    const homeRes = await fetch(`${baseUrl}/`);
+    assert.equal(homeRes.status, 200);
+    const homeHtml = await homeRes.text();
+    assert.ok(homeHtml.includes('Sonu Net Point'));
+    assert.ok(homeHtml.includes('Abhi koi update nahi'));
+    assert.ok(homeHtml.includes('/print'));
+    assert.equal(homeHtml.includes(config.adminPath), false, 'Public HTML must NEVER leak secret admin path');
+    assert.equal(homeHtml.includes('ad-slot-shell'), false, 'Disabled/empty AdSlots must stay hidden from DOM');
+
+    // 2. /print mounts cleanly inside shared layout without ads and with OpenCV WASM CSP
+    const printRes = await fetch(`${baseUrl}/print`);
+    assert.equal(printRes.status, 200);
+    const printCsp = printRes.headers.get('content-security-policy') || '';
+    assert.match(printCsp, /wasm-unsafe-eval/);
+    const printHtml = await printRes.text();
+    assert.ok(printHtml.includes('/print/app.js'));
+    assert.ok(printHtml.includes('/print/vendor/opencv.js'));
+    assert.ok(printHtml.includes('Kaunsa Document Print Karna Hai?'));
+
+    // 3. Login to hidden admin API
+    const loginRes = await fetch(`${adminApi}/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: config.adminUsername, password: config.adminPassword })
+    });
+    assert.equal(loginRes.status, 200);
+    const { csrfToken } = await loginRes.json();
+    const cookieHeader = loginRes.headers.get('set-cookie').split(';')[0];
+    const headers = {
+      'Content-Type': 'application/json',
+      Cookie: cookieHeader,
+      'X-CSRF-Token': csrfToken
+    };
+
+    // 4. Image upload rejects spoofed non-image and accepts valid PNG
+    const badForm = new FormData();
+    badForm.append('image', new Blob(['<script>alert(1)</script>'], { type: 'image/png' }), 'evil.png');
+    const badUpload = await fetch(`${adminApi}/uploads/image`, {
+      method: 'POST',
+      headers: { Cookie: cookieHeader, 'X-CSRF-Token': csrfToken },
+      body: badForm
+    });
+    assert.equal(badUpload.status, 400);
+
+    const goodForm = new FormData();
+    goodForm.append('image', new Blob([makeTinyPngBuffer()], { type: 'image/png' }), 'thumb.png');
+    const goodUpload = await fetch(`${adminApi}/uploads/image`, {
+      method: 'POST',
+      headers: { Cookie: cookieHeader, 'X-CSRF-Token': csrfToken },
+      body: goodForm
+    });
+    assert.equal(goodUpload.status, 201);
+    const uploaded = await goodUpload.json();
+    assert.ok(uploaded.url.startsWith('/uploads/'));
+
+    // Fetch uploaded asset to ensure static /uploads works
+    const uploadedAsset = await fetch(`${baseUrl}${uploaded.url}`);
+    assert.equal(uploadedAsset.status, 200);
+
+    // 5. Find 'Jobs' category and create a published post with XSS attempt + Important Dates & Links
+    const catsData = await (await fetch(`${adminApi}/categories`, { headers: { Cookie: cookieHeader } })).json();
+    const jobsCat = catsData.categories.find((c) => c.slug === 'jobs');
+    assert.ok(jobsCat);
+
+    const createPostRes = await fetch(`${adminApi}/posts`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        title: 'Bihar Police Constable Vacancy 2026',
+        categoryId: jobsCat.id,
+        shortDescription: 'Apply online for Bihar Police Constable posts.',
+        richContent: '<h2>Vacancy Info</h2><p onclick="evil()">Details</p><script>alert(99)</script><a href="javascript:alert(1)">BadLink</a><p>Clean paragraph</p>',
+        importantDates: [
+          { label: 'Application Begin', value: '10 Jan 2026', highlight: false },
+          { label: 'Last Date', value: '15 Feb 2026', highlight: true }
+        ],
+        links: [
+          { label: 'Apply Online', url: 'https://csbc.bihar.gov.in', badge: 'Apply Now' },
+          { label: 'Dangerous JS Link', url: 'javascript:alert(1)', badge: 'Blocked' }
+        ],
+        featuredImage: uploaded.url,
+        lastDate: '2026-02-15',
+        status: 'published',
+        schemaType: 'JobPosting',
+        jobMeta: { organization: 'CSBC Bihar', location: 'Arwal, Bihar', vacancies: '21391' }
+      })
+    });
+    assert.equal(createPostRes.status, 201);
+    const { post } = await createPostRes.json();
+    assert.equal(post.slug, 'bihar-police-constable-vacancy-2026');
+    assert.equal(post.rich_content.includes('<script>'), false);
+    assert.equal(post.rich_content.includes('onclick'), false);
+    assert.equal(post.rich_content.includes('javascript:'), false);
+    assert.equal(post.links.length, 1, 'javascript: link must be stripped by sanitizer');
+
+    // Create a draft post that must stay invisible publicly
+    const draftRes = await fetch(`${adminApi}/posts`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        title: 'Secret Unfinished Draft Post',
+        categoryId: jobsCat.id,
+        status: 'draft'
+      })
+    });
+    assert.equal(draftRes.status, 201);
+    const draftPost = (await draftRes.json()).post;
+
+    // 6. Verify public pages reflect published post + JobPosting schema + live search + sitemap (excluding drafts)
+    const homeAfterHtml = await (await fetch(`${baseUrl}/`)).text();
+    assert.ok(homeAfterHtml.includes('Bihar Police Constable Vacancy 2026'));
+    assert.equal(homeAfterHtml.includes('Secret Unfinished Draft Post'), false);
+
+    const catHtml = await (await fetch(`${baseUrl}/category/jobs`)).text();
+    assert.ok(catHtml.includes('Bihar Police Constable Vacancy 2026'));
+
+    const searchApi = await (await fetch(`${baseUrl}/api/public/search?q=Constable`)).json();
+    assert.equal(searchApi.results.length, 1);
+    assert.equal(searchApi.results[0].slug, post.slug);
+
+    const postRes = await fetch(`${baseUrl}/post/${post.slug}`);
+    assert.equal(postRes.status, 200);
+    const postHtml = await postRes.text();
+    assert.ok(postHtml.includes('"@type":"JobPosting"'));
+    assert.ok(postHtml.includes('2026-02-15'));
+    assert.ok(postHtml.includes('https://csbc.bihar.gov.in'));
+
+    const draftFetch = await fetch(`${baseUrl}/post/${draftPost.slug}`);
+    assert.equal(draftFetch.status, 404);
+
+    const sitemapXml = await (await fetch(`${baseUrl}/sitemap.xml`)).text();
+    assert.ok(sitemapXml.includes(`/post/${post.slug}`));
+    assert.equal(sitemapXml.includes(draftPost.slug), false);
+    assert.equal(sitemapXml.includes(config.adminPath), false);
+
+    // 7. Enable an AdSlot in Settings -> renders on public pages, NEVER on /print
+    const adSlotsPatch = {};
+    for (const def of AD_SLOT_DEFINITIONS) {
+      adSlotsPatch[def.id] = { enabled: false, code: '' };
+    }
+    adSlotsPatch.ad_header_leaderboard = {
+      enabled: true,
+      code: '<div class="custom-sponsor-banner">Local Sponsor Banner</div>'
+    };
+
+    const settingsUpdate = await fetch(`${adminApi}/settings`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify({
+        contactPhone: '+91 9999900000',
+        adSlots: adSlotsPatch
+      })
+    });
+    assert.equal(settingsUpdate.status, 200);
+
+    const homeWithAd = await (await fetch(`${baseUrl}/`)).text();
+    assert.ok(homeWithAd.includes('Local Sponsor Banner'));
+    assert.ok(homeWithAd.includes('+91 9999900000'));
+
+    const printWithAd = await (await fetch(`${baseUrl}/print`)).text();
+    assert.equal(printWithAd.includes('Local Sponsor Banner'), false, '/print must stay ad-free for privacy & UPI UX');
+
+    // 8. Non-empty category cannot be deleted
+    const delNonEmptyCat = await fetch(`${adminApi}/categories/${jobsCat.id}`, {
+      method: 'DELETE',
+      headers
+    });
+    assert.equal(delNonEmptyCat.status, 409);
+  } finally {
+    server.close();
+    db.close();
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});

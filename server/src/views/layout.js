@@ -1,0 +1,356 @@
+import { AD_SLOT_DEFINITIONS } from '../services/adSlots.js';
+
+export function escapeHtml(val) {
+  return String(val ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[ch]));
+}
+
+export function safeJsonLdString(obj) {
+  return JSON.stringify(obj).replace(/</g, '\\u003c');
+}
+
+export function formatDisplayDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return String(iso);
+  return d.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric'
+  });
+}
+
+const ICONS = {
+  briefcase: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 13h18"/></svg>',
+  card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M7 15h4"/></svg>',
+  award: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M8.5 12.5 7 21l5-3 5 3-1.5-8.5"/></svg>',
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5z"/></svg>',
+  graduation: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 10-10-5L2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+  landmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 22h18"/><path d="M6 18v-7"/><path d="M10 18v-7"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="m12 2 9 5H3l9-5Z"/></svg>',
+  sparkles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M6.3 6.3l2.1 2.1m7.2 7.2 2.1 2.1m0-11.4-2.1 2.1M8.4 15.6l-2.1 2.1"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg>',
+  printer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>'
+};
+
+export function getCategoryIconSvg(name) {
+  return ICONS[name] || ICONS.briefcase;
+}
+
+export function hasAnyEnabledAd(siteSettings) {
+  if (!siteSettings?.adSlots) return false;
+  return AD_SLOT_DEFINITIONS.some((def) => {
+    const slot = siteSettings.adSlots[def.id];
+    return Boolean(slot && slot.enabled && slot.code && slot.code.trim());
+  });
+}
+
+/**
+ * Reusable <AdSlot> renderer.
+ * Disabled by default and returns empty string when disabled or empty (zero empty boxes or fake ads).
+ */
+export function renderAdSlot(slotId, siteSettings, extraClass = '') {
+  const slot = siteSettings?.adSlots?.[slotId];
+  if (!slot || !slot.enabled || !slot.code || !slot.code.trim()) {
+    return '';
+  }
+  const isSticky = slotId === 'ad_mobile_sticky';
+  return `<aside class="ad-slot-shell ${isSticky ? 'ad-slot-sticky' : ''} ${escapeHtml(extraClass)}" data-ad-slot="${escapeHtml(slotId)}" aria-label="Sponsored advertisement">
+    <div class="ad-slot-meta">
+      <span>Ad</span>
+      ${isSticky ? '<button type="button" class="ad-sticky-close" data-close-sticky-ad aria-label="Close bottom ad">×</button>' : ''}
+    </div>
+    <div class="ad-slot-body">${slot.code}</div>
+  </aside>`;
+}
+
+export function renderSidebar({ siteSettings, recentPosts = [] }) {
+  const socials = siteSettings.socialLinks || {};
+  const socialItems = [
+    { key: 'whatsappChannel', label: 'WhatsApp Channel', badge: 'WA' },
+    { key: 'telegram', label: 'Telegram Group', badge: 'TG' },
+    { key: 'youtube', label: 'YouTube Updates', badge: 'YT' },
+    { key: 'facebook', label: 'Facebook Page', badge: 'FB' },
+    { key: 'instagram', label: 'Instagram', badge: 'IG' }
+  ].filter((item) => socials[item.key]);
+
+  const phoneText = siteSettings.contactPhone || 'Counter Visit / Update Soon';
+  const waText = siteSettings.contactWhatsapp || '';
+
+  return `<aside class="portal-sidebar" aria-label="Sidebar widgets">
+    ${renderAdSlot('ad_sidebar_top', siteSettings, 'ad-sidebar-box')}
+
+    <section class="sidebar-card print-promo-mini">
+      <div class="sidebar-card-head head-orange">
+        <span class="head-ico">${getCategoryIconSvg('printer')}</span>
+        <h2>Self-Service Print</h2>
+      </div>
+      <div class="sidebar-card-body">
+        <p>Apne phone se Aadhaar, PAN, Form PDF ya Photo scan karke UPI se instant print nikaalein.</p>
+        <a href="/print" class="btn-pill btn-orange btn-block">Open Print Service →</a>
+      </div>
+    </section>
+
+    <section class="sidebar-card">
+      <div class="sidebar-card-head head-yellow">
+        <span class="head-ico">${getCategoryIconSvg('bolt')}</span>
+        <h2>Recent Updates</h2>
+      </div>
+      <div class="sidebar-card-body">
+        ${recentPosts.length
+          ? `<ul class="sidebar-post-list">
+              ${recentPosts.map((p) => `<li>
+                <a href="/post/${escapeHtml(p.slug)}" class="sidebar-post-link">
+                  ${p.featured_image
+                    ? `<img src="${escapeHtml(p.featured_image)}" alt="" width="64" height="48" loading="lazy">`
+                    : `<span class="thumb-badge tile-${escapeHtml(p.category_color || 'yellow')}">${getCategoryIconSvg('briefcase')}</span>`}
+                  <span class="sidebar-post-txt">
+                    <strong>${escapeHtml(p.title)}</strong>
+                    <small>${escapeHtml(p.category_name)} • ${escapeHtml(formatDisplayDate(p.publish_date || p.created_at))}</small>
+                  </span>
+                </a>
+              </li>`).join('')}
+            </ul>`
+          : `<p class="empty-inline">Abhi koi update nahi</p>`}
+      </div>
+    </section>
+
+    <section class="sidebar-card">
+      <div class="sidebar-card-head head-green">
+        <span class="head-ico">${getCategoryIconSvg('sparkles')}</span>
+        <h2>Connect With Us</h2>
+      </div>
+      <div class="sidebar-card-body">
+        <p class="muted-small"><strong>${escapeHtml(siteSettings.cafeName)}</strong><br>${escapeHtml(siteSettings.contactAddress)}</p>
+        <p class="muted-small"><strong>Phone:</strong> ${escapeHtml(phoneText)}</p>
+        ${waText ? `<p class="muted-small"><strong>WhatsApp:</strong> ${escapeHtml(waText)}</p>` : ''}
+        ${socialItems.length
+          ? `<div class="social-pills">
+              ${socialItems.map((s) => `<a class="social-pill" href="${escapeHtml(socials[s.key])}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a>`).join('')}
+            </div>`
+          : `<p class="muted-small">WhatsApp / Telegram channel links admin settings se add honge.</p>`}
+      </div>
+    </section>
+
+    <div class="sidebar-sticky-wrap">
+      ${renderAdSlot('ad_sidebar_sticky', siteSettings, 'ad-sidebar-box')}
+    </div>
+  </aside>`;
+}
+
+export function renderHeader({ siteSettings, navCategories = [], activePath = '/' }) {
+  const navLinks = [
+    { href: '/', label: 'Home' },
+    ...navCategories.map((c) => ({ href: `/category/${c.slug}`, label: c.name }))
+  ];
+
+  const isCurrent = (href) => {
+    if (href === '/') return activePath === '/';
+    return activePath.startsWith(href);
+  };
+
+  return `<header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href="/">
+        <span class="brand-logo-wrap">
+          <img src="/web/assets/logo.png" alt="${escapeHtml(siteSettings.cafeName)} logo" width="44" height="44" class="brand-logo" data-logo-img>
+          <span class="brand-logo-fallback" aria-hidden="true">SN</span>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">${escapeHtml(siteSettings.cafeName)}</span>
+          <span class="brand-tagline">${escapeHtml(siteSettings.siteTagline)}</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Primary">
+        <ul class="nav-list">
+          ${navLinks.map((item) => `<li><a href="${escapeHtml(item.href)}" class="nav-link" ${isCurrent(item.href) ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a></li>`).join('')}
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <a href="/search" class="icon-btn" aria-label="Search updates" ${activePath.startsWith('/search') ? 'aria-current="page"' : ''}>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        </a>
+        <a href="/print" class="btn-pill btn-orange nav-print-cta" ${activePath.startsWith('/print') ? 'aria-current="page"' : ''}>
+          ${getCategoryIconSvg('printer')}
+          <span>Print Service</span>
+        </a>
+        <button type="button" id="drawer-open" class="hamburger-btn" aria-label="Open navigation menu" aria-controls="site-drawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <span class="visually-hidden">Menu</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile quick bar for instant 1-tap access -->
+    <div class="mobile-quick-strip" aria-label="Quick links">
+      ${navLinks.map((item) => `<a href="${escapeHtml(item.href)}" class="quick-chip" ${isCurrent(item.href) ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`).join('')}
+      <a href="/print" class="quick-chip quick-chip-orange" ${activePath.startsWith('/print') ? 'aria-current="page"' : ''}>Print Service</a>
+    </div>
+  </header>
+
+  <dialog class="Drawer" id="site-drawer" aria-label="Mobile menu">
+    <div class="Drawer-scroller">
+      <nav class="Drawer-sheet" aria-label="Mobile navigation">
+        <div class="drawer-head">
+          <strong>${escapeHtml(siteSettings.cafeName)}</strong>
+          <button type="button" id="drawer-close" class="icon-btn" aria-label="Close menu" autofocus>✕</button>
+        </div>
+        <div class="drawer-search-wrap">
+          <search>
+            <form action="/search" method="GET" class="drawer-search-form">
+              <label for="drawer-q" class="visually-hidden">Search portal</label>
+              <input id="drawer-q" type="search" name="q" placeholder="Search job, result..." enterkeyhint="search">
+              <button type="submit" class="btn-pill btn-orange btn-sm">Go</button>
+            </form>
+          </search>
+        </div>
+        <ul class="drawer-links">
+          ${navLinks.map((item) => `<li><a href="${escapeHtml(item.href)}" ${isCurrent(item.href) ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a></li>`).join('')}
+          <li><a href="/print" class="drawer-print-link" ${activePath.startsWith('/print') ? 'aria-current="page"' : ''}>🖨️ Print Service (QR &amp; UPI)</a></li>
+        </ul>
+        <div class="drawer-meta">
+          <p>${escapeHtml(siteSettings.contactAddress)}</p>
+          ${siteSettings.contactPhone ? `<p>Call: ${escapeHtml(siteSettings.contactPhone)}</p>` : ''}
+        </div>
+      </nav>
+    </div>
+  </dialog>`;
+}
+
+export function renderFooter({ siteSettings, footerCategories = [] }) {
+  const socials = siteSettings.socialLinks || {};
+  const socialLinks = [
+    { href: socials.whatsappChannel, label: 'WhatsApp Channel' },
+    { href: socials.telegram, label: 'Telegram' },
+    { href: socials.youtube, label: 'YouTube' },
+    { href: socials.facebook, label: 'Facebook' },
+    { href: socials.instagram, label: 'Instagram' }
+  ].filter((s) => s.href);
+
+  const phoneDisplay = siteSettings.contactPhone || 'Counter Visit / Update in Settings';
+  const waDisplay = siteSettings.contactWhatsapp || 'WhatsApp Number Placeholder';
+
+  return `<footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <div class="footer-brand">
+          <span class="brand-logo-wrap">
+            <img src="/web/assets/logo.png" alt="" width="38" height="38" class="brand-logo" data-logo-img>
+            <span class="brand-logo-fallback" aria-hidden="true">SN</span>
+          </span>
+          <div>
+            <strong>${escapeHtml(siteSettings.cafeName)}</strong>
+            <p class="footer-sub">${escapeHtml(siteSettings.siteTagline)}</p>
+          </div>
+        </div>
+        <p class="footer-copy">${escapeHtml(siteSettings.cafeName)} — Local cyber cafe portal &amp; instant self-service document print counter at ${escapeHtml(siteSettings.contactAddress)}.</p>
+      </div>
+
+      <div class="footer-col">
+        <h3>Categories &amp; Services</h3>
+        <ul class="footer-links">
+          <li><a href="/">Home</a></li>
+          ${footerCategories.slice(0, 7).map((c) => `<li><a href="/category/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}
+          <li><a href="/print">Self-Service Print (/print)</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Contact &amp; Connect</h3>
+        <ul class="footer-contact-list">
+          <li><strong>Location:</strong> ${escapeHtml(siteSettings.contactAddress)}</li>
+          <li><strong>Phone:</strong> ${escapeHtml(phoneDisplay)}</li>
+          <li><strong>WhatsApp:</strong> ${escapeHtml(waDisplay)}</li>
+          ${siteSettings.contactEmail ? `<li><strong>Email:</strong> <a href="mailto:${escapeHtml(siteSettings.contactEmail)}">${escapeHtml(siteSettings.contactEmail)}</a></li>` : ''}
+        </ul>
+        ${socialLinks.length ? `<div class="footer-socials">${socialLinks.map((s) => `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a>`).join('')}</div>` : ''}
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© ${new Date().getFullYear()} ${escapeHtml(siteSettings.cafeName)} • ${escapeHtml(siteSettings.contactAddress)}</p>
+      <div class="footer-legal">
+        <a href="/#portal-info">About &amp; Disclaimer</a>
+        <a href="/print">Print Privacy Policy</a>
+      </div>
+    </div>
+  </footer>`;
+}
+
+export function renderDocument({
+  title,
+  description,
+  canonicalUrl,
+  ogType = 'website',
+  ogImage = '',
+  schemaJsonLd = [],
+  siteSettings,
+  navCategories = [],
+  footerCategories = [],
+  activePath = '/',
+  showAds = true,
+  extraHeadHtml = '',
+  bodyHtml,
+  extraFooterScripts = ''
+}) {
+  const adsEnabled = showAds && hasAnyEnabledAd(siteSettings);
+  const fullTitle = title ? `${title} | ${siteSettings.cafeName}` : `${siteSettings.cafeName} — ${siteSettings.siteTagline}`;
+  const desc = description || `${siteSettings.cafeName} (${siteSettings.contactAddress}) — ${siteSettings.siteTagline}`;
+  const schemasHtml = schemaJsonLd
+    .filter(Boolean)
+    .map((s) => `<script type="application/ld+json">${safeJsonLdString(s)}</script>`)
+    .join('\n  ');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>${escapeHtml(fullTitle)}</title>
+  <meta name="description" content="${escapeHtml(desc)}">
+  ${canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">` : ''}
+  <meta property="og:title" content="${escapeHtml(fullTitle)}">
+  <meta property="og:description" content="${escapeHtml(desc)}">
+  <meta property="og:type" content="${escapeHtml(ogType)}">
+  ${canonicalUrl ? `<meta property="og:url" content="${escapeHtml(canonicalUrl)}">` : ''}
+  ${ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}">` : ''}
+  <meta name="twitter:card" content="${ogImage ? 'summary_large_image' : 'summary'}">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=clash-display@400,500,600,700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/web/assets/portal.css">
+  ${extraHeadHtml}
+  ${schemasHtml}
+  ${adsEnabled && siteSettings.adsGlobalHeadCode ? siteSettings.adsGlobalHeadCode : ''}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  ${renderHeader({ siteSettings, navCategories, activePath })}
+
+  ${showAds ? `<div class="page-shell ad-header-shell">${renderAdSlot('ad_header_leaderboard', siteSettings)}</div>` : ''}
+
+  <main id="main-content" class="portal-main">
+    ${bodyHtml}
+  </main>
+
+  ${showAds ? `<div class="page-shell ad-footer-shell">${renderAdSlot('ad_footer_top', siteSettings)}</div>` : ''}
+
+  ${renderFooter({ siteSettings, footerCategories })}
+
+  ${showAds ? renderAdSlot('ad_mobile_sticky', siteSettings) : ''}
+
+  <script defer src="/web/assets/portal.js"></script>
+  ${extraFooterScripts}
+</body>
+</html>`;
+}

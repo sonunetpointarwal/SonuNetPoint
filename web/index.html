@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Self-Service Print | Sonu Net Point</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="live-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">🖨️</span>
+        <div>
+          <p class="brand-name" id="cafe-name-label">Sonu Net Point</p>
+          <p class="brand-sub">Self-Service Smart Print</p>
+        </div>
+      </div>
+      <div class="privacy-chip">
+        <span aria-hidden="true">🔒</span>
+        <span>Auto-Delete</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <div class="privacy-banner" role="note">
+      <span aria-hidden="true">🛡️</span>
+      <p><strong>100% Private:</strong> Print hone ke baad aapka document turant delete ho jata hai.</p>
+    </div>
+
+    <nav aria-label="Print Progress" class="stepper-nav">
+      <ol class="stepper" id="stepper">
+        <li data-step="1" aria-current="step"><span class="step-num">1</span><span class="step-txt">Doc</span></li>
+        <li data-step="2"><span class="step-num">2</span><span class="step-txt">Scan</span></li>
+        <li data-step="3"><span class="step-num">3</span><span class="step-txt">A4 &amp; Price</span></li>
+        <li data-step="4"><span class="step-num">4</span><span class="step-txt">Pay &amp; Print</span></li>
+      </ol>
+    </nav>
+
+    <!-- STEP 1: Choose Document Type -->
+    <section id="step-1" class="card-section" aria-labelledby="step-1-heading">
+      <h1 id="step-1-heading" tabindex="-1">Kaunsa Document Print Karna Hai?</h1>
+      <p class="section-sub">Choose document type to begin</p>
+
+      <fieldset class="doc-fieldset">
+        <legend class="visually-hidden">Document Type Options</legend>
+        <div class="doc-grid" id="doc-type-grid">
+          <label class="doc-option">
+            <input type="radio" name="docType" value="aadhaar" checked class="visually-hidden">
+            <span class="doc-card">
+              <span class="doc-icon" aria-hidden="true">🪪</span>
+              <span class="doc-title">Aadhaar Card</span>
+              <span class="doc-desc">Front + Back (1 A4 page par)</span>
+            </span>
+          </label>
+
+          <label class="doc-option">
+            <input type="radio" name="docType" value="pan" class="visually-hidden">
+            <span class="doc-card">
+              <span class="doc-icon" aria-hidden="true">💳</span>
+              <span class="doc-title">PAN Card</span>
+              <span class="doc-desc">Front ya Front + Back</span>
+            </span>
+          </label>
+
+          <label class="doc-option">
+            <input type="radio" name="docType" value="dl" class="visually-hidden">
+            <span class="doc-card">
+              <span class="doc-icon" aria-hidden="true">🚗</span>
+              <span class="doc-title">Driving Licence</span>
+              <span class="doc-desc">Front + Back (1 A4 page par)</span>
+            </span>
+          </label>
+
+          <label class="doc-option">
+            <input type="radio" name="docType" value="voter_id" class="visually-hidden">
+            <span class="doc-card">
+              <span class="doc-icon" aria-hidden="true">🗳️</span>
+              <span class="doc-title">Voter ID</span>
+              <span class="doc-desc">Front + Back (1 A4 page par)</span>
+            </span>
+          </label>
+
+          <label class="doc-option">
+            <input type="radio" name="docType" value="single_page" class="visually-hidden">
+            <span class="doc-card">
+              <span class="doc-icon" aria-hidden="true">📄</span>
+              <span class="doc-title">Single Page Doc</span>
+              <span class="doc-desc">1 Page Photo ya PDF file</span>
+            </span>
+          </label>
+
+          <label class="doc-option">
+            <input type="radio" name="docType" value="photo" class="visually-hidden">
+            <span class="doc-card">
+              <span class="doc-icon" aria-hidden="true">🤳</span>
+              <span class="doc-title">Photo Print</span>
+              <span class="doc-desc">Passport Size ya Full Page</span>
+            </span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div id="pan-side-option" class="inline-option" hidden>
+        <label class="checkbox-row" for="pan-include-back">
+          <input type="checkbox" id="pan-include-back" name="panIncludeBack">
+          <span>PAN Back side bhi print karna hai (Front + Back)</span>
+        </label>
+      </div>
+
+      <div class="action-bar">
+        <button type="button" id="btn-start-scan" class="btn btn-primary btn-full">
+          Aage Badhein / Next →
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 2: Capture & Auto-Crop -->
+    <section id="step-2" class="card-section" aria-labelledby="step-2-heading" hidden>
+      <div class="section-top-row">
+        <button type="button" id="btn-back-to-1" class="btn btn-ghost btn-sm">← Back</button>
+        <div class="side-pills" id="side-pills" role="group" aria-label="Document sides"></div>
+      </div>
+
+      <h2 id="step-2-heading" tabindex="-1">Front Side Scan Karein</h2>
+      <p class="section-sub" id="step-2-sub">Saaf roshni mein photo khinchein ya gallery se chunein</p>
+
+      <!-- Capture Source Picker -->
+      <div id="capture-picker" class="capture-box">
+        <div class="capture-tips">
+          <p>💡 Card ko dark table ya seedhi jagah rakhein taaki corners auto-crop ho sakein.</p>
+        </div>
+
+        <div class="capture-actions">
+          <button type="button" id="btn-camera-capture" class="btn btn-primary btn-lg">
+            <span aria-hidden="true">📷</span>
+            <span>Camera se click karo</span>
+          </button>
+
+          <button type="button" id="btn-gallery-pick" class="btn btn-secondary btn-lg">
+            <span aria-hidden="true">🖼️</span>
+            <span>Gallery se chuno</span>
+          </button>
+
+          <button type="button" id="btn-live-webcam" class="btn btn-ghost btn-sm" hidden>
+            🎥 Live Webcam Use Karein (Desktop)
+          </button>
+        </div>
+
+        <input type="file" id="input-camera" accept="image/*" capture="environment" class="visually-hidden" tabindex="-1">
+        <input type="file" id="input-gallery" accept="image/*" class="visually-hidden" tabindex="-1">
+      </div>
+
+      <!-- Corner Adjust Editor -->
+      <div id="crop-editor" class="crop-editor" hidden>
+        <div class="editor-status-bar">
+          <span id="cv-status-badge" class="status-pill">Auto-detecting corners...</span>
+          <div class="editor-mini-tools">
+            <button type="button" id="btn-rotate-img" class="btn btn-ghost btn-sm" aria-label="Rotate image 90 degrees">↻ Rotate</button>
+            <button type="button" id="btn-reset-corners" class="btn btn-ghost btn-sm">Reset</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage" id="canvas-stage">
+          <canvas id="crop-canvas" aria-label="Document corner adjustment area"></canvas>
+        </div>
+
+        <p class="helper-hint">4 blue corners ko kheench kar document ke konon par set karein.</p>
+
+        <!-- Accessible non-drag nudge controls -->
+        <details class="corner-nudge-details">
+          <summary>Keyboard / Button se corner set karein</summary>
+          <div class="nudge-controls">
+            <div class="nudge-corner-select" role="group" aria-label="Select corner">
+              <button type="button" class="btn btn-sm corner-tab active" data-corner="0">Top-Left</button>
+              <button type="button" class="btn btn-sm corner-tab" data-corner="1">Top-Right</button>
+              <button type="button" class="btn btn-sm corner-tab" data-corner="2">Bottom-Right</button>
+              <button type="button" class="btn btn-sm corner-tab" data-corner="3">Bottom-Left</button>
+            </div>
+            <div class="nudge-arrows" role="group" aria-label="Move selected corner">
+              <button type="button" class="btn btn-sm" data-dx="0" data-dy="-12" aria-label="Move corner up">↑</button>
+              <button type="button" class="btn btn-sm" data-dx="-12" data-dy="0" aria-label="Move corner left">←</button>
+              <button type="button" class="btn btn-sm" data-dx="12" data-dy="0" aria-label="Move corner right">→</button>
+              <button type="button" class="btn btn-sm" data-dx="0" data-dy="12" aria-label="Move corner down">↓</button>
+            </div>
+          </div>
+        </details>
+
+        <div class="dual-actions">
+          <button type="button" id="btn-retake-from-crop" class="btn btn-secondary">🔄 Retake</button>
+          <button type="button" id="btn-apply-crop" class="btn btn-primary">✂️ Crop Preview</button>
+        </div>
+      </div>
+
+      <!-- Cropped Result Preview -->
+      <div id="crop-preview" class="crop-preview" hidden>
+        <div class="preview-frame">
+          <img id="cropped-preview-img" src="" alt="Cropped document preview">
+        </div>
+
+        <div class="filter-toggle-row" role="group" aria-label="Scan clarity options">
+          <button type="button" id="btn-filter-original" class="btn btn-sm active" aria-pressed="true">Original Colour</button>
+          <button type="button" id="btn-filter-enhance" class="btn btn-sm" aria-pressed="false">✨ Clear Scan</button>
+          <button type="button" id="btn-readjust-corners" class="btn btn-sm">✏️ Corners Fix</button>
+        </div>
+
+        <div class="dual-actions">
+          <button type="button" id="btn-retake-from-preview" class="btn btn-secondary">🔄 Retake</button>
+          <button type="button" id="btn-confirm-side" class="btn btn-success">✅ Confirm</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3: Final A4 Preview & Print Options -->
+    <section id="step-3" class="card-section" aria-labelledby="step-3-heading" hidden>
+      <div class="section-top-row">
+        <button type="button" id="btn-back-to-2" class="btn btn-ghost btn-sm">← Sides Badlein / Retake</button>
+      </div>
+
+      <h2 id="step-3-heading" tabindex="-1">Final A4 Preview &amp; Print Settings</h2>
+      <p class="section-sub">Check karein — A4 white paper par bilkul aisa print niklega</p>
+
+      <div id="a4-preview-wrapper" class="a4-preview-wrapper">
+        <div class="a4-sheet" id="a4-sheet">
+          <canvas id="a4-preview-canvas" aria-label="Final A4 print layout preview"></canvas>
+        </div>
+        <div id="pdf-direct-card" class="pdf-direct-card" hidden>
+          <span class="pdf-badge" aria-hidden="true">📄 PDF</span>
+          <p id="pdf-direct-name" class="pdf-name">document.pdf</p>
+          <p id="pdf-direct-meta" class="pdf-meta"></p>
+        </div>
+      </div>
+
+      <!-- Card / Photo Size Options -->
+      <fieldset id="card-size-fieldset" class="option-fieldset">
+        <legend>Card Size on A4</legend>
+        <div class="pill-group">
+          <label class="pill-option">
+            <input type="radio" name="sizeMode" value="actual" checked class="visually-hidden">
+            <span>Asli Card Size (8.6 × 5.4 cm)</span>
+          </label>
+          <label class="pill-option">
+            <input type="radio" name="sizeMode" value="large" class="visually-hidden">
+            <span>Bada Size (12.5 × 7.8 cm)</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset id="photo-layout-fieldset" class="option-fieldset" hidden>
+        <legend>Photo Layout on A4</legend>
+        <div class="pill-group">
+          <label class="pill-option">
+            <input type="radio" name="photoLayout" value="passport_6" checked class="visually-hidden">
+            <span>6 Passport Photos (3.5×4.5 cm)</span>
+          </label>
+          <label class="pill-option">
+            <input type="radio" name="photoLayout" value="passport_1" class="visually-hidden">
+            <span>1 Passport Photo</span>
+          </label>
+          <label class="pill-option">
+            <input type="radio" name="photoLayout" value="full_a4" class="visually-hidden">
+            <span>Full A4 Photo</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- Copies Selector -->
+      <fieldset class="option-fieldset">
+        <legend>Kitni Copies Chahiye? (Copies: 1–5)</legend>
+        <div class="copies-group" id="copies-group">
+          <label class="copy-pill"><input type="radio" name="copies" value="1" checked class="visually-hidden"><span>1</span></label>
+          <label class="copy-pill"><input type="radio" name="copies" value="2" class="visually-hidden"><span>2</span></label>
+          <label class="copy-pill"><input type="radio" name="copies" value="3" class="visually-hidden"><span>3</span></label>
+          <label class="copy-pill"><input type="radio" name="copies" value="4" class="visually-hidden"><span>4</span></label>
+          <label class="copy-pill"><input type="radio" name="copies" value="5" class="visually-hidden"><span>5</span></label>
+        </div>
+      </fieldset>
+
+      <!-- B/W vs Colour -->
+      <fieldset class="option-fieldset">
+        <legend>Print Type (B/W ya Colour)</legend>
+        <div class="pill-group">
+          <label class="pill-option">
+            <input type="radio" name="colorMode" value="bw" checked class="visually-hidden">
+            <span>⚫ Black &amp; White (<span id="rate-bw-label">₹5</span>/copy)</span>
+          </label>
+          <label class="pill-option">
+            <input type="radio" name="colorMode" value="color" class="visually-hidden">
+            <span>🌈 Colour (<span id="rate-color-label">₹15</span>/copy)</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <!-- Price Summary -->
+      <div class="price-summary" aria-live="polite">
+        <div>
+          <span class="price-label">Total Payable Amount</span>
+          <span class="price-breakdown" id="price-breakdown">1 copy × ₹5 (B/W)</span>
+        </div>
+        <strong class="price-total" id="price-total">₹5</strong>
+      </div>
+
+      <div id="upload-error" class="inline-error" role="alert" hidden></div>
+
+      <div class="action-bar">
+        <button type="button" id="btn-pay-print" class="btn btn-primary btn-full btn-lg">
+          💳 Pay &amp; Print — ₹5
+        </button>
+      </div>
+    </section>
+
+    <!-- STEP 4: Payment & Live Status -->
+    <section id="step-4" class="card-section" aria-labelledby="step-4-heading" hidden>
+      <h2 id="step-4-heading" tabindex="-1">UPI Payment &amp; Live Print Status</h2>
+      <p class="order-id-pill">Order ID: <code id="order-id-display">-</code></p>
+
+      <!-- Payment Panel (shown while unpaid) -->
+      <div id="payment-panel" class="payment-panel">
+        <div class="pay-amount-box">
+          <span>Payable Amount</span>
+          <strong id="pay-amount-display">₹5.00</strong>
+        </div>
+
+        <div id="upi-qr-box" class="qr-box">
+          <div id="upi-qr-container" class="qr-svg-wrap" aria-label="UPI Payment QR Code"></div>
+          <p class="qr-hint">GPay, PhonePe, Paytm ya kisi bhi UPI app se scan karein</p>
+        </div>
+
+        <div class="pay-buttons">
+          <a id="btn-upi-intent" href="#" class="btn btn-primary btn-full" hidden>
+            📱 UPI App Mein Kholein (Open UPI App)
+          </a>
+          <a id="btn-youpi-checkout" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-full" hidden>
+            🔗 Payment Page Kholein (Checkout)
+          </a>
+        </div>
+
+        <!-- Mock Payment Test Panel (only visible when server PAYMENT_MODE=mock) -->
+        <div id="mock-pay-panel" class="mock-pay-panel" hidden>
+          <p class="mock-badge">🧪 TEST / MOCK PAYMENT MODE</p>
+          <p>Real paise nahi katenge. Testing ke liye neeche click karein:</p>
+          <button type="button" id="btn-mock-pay" class="btn btn-success btn-full">
+            ✅ Simulate UPI Payment Success
+          </button>
+        </div>
+
+        <p class="waiting-note">⏳ Payment confirm hone ka intezar hai... (Auto-checking every 2s)</p>
+      </div>
+
+      <!-- Live Print Status Tracker -->
+      <div id="live-status-panel" class="live-status-panel" hidden>
+        <ol class="status-timeline" id="status-timeline">
+          <li data-state="paid">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <strong>Paid / Payment Verified</strong>
+              <p>Payment mil gaya, print job queue mein hai</p>
+            </div>
+          </li>
+          <li data-state="printing">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <strong>Printing / Print Ho Raha Hai</strong>
+              <p>Cafe printer par document print ho raha hai...</p>
+            </div>
+          </li>
+          <li data-state="printed">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <strong>Printed / Print Complete</strong>
+              <p>Apna printout counter/printer tray se lein</p>
+            </div>
+          </li>
+          <li data-state="deleted">
+            <span class="dot" aria-hidden="true"></span>
+            <div>
+              <strong>Data Deleted / Document Deleted</strong>
+              <p>Aapka PDF aur saari photos server se turant delete ho gayi hain.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div id="terminal-message" class="terminal-banner" hidden></div>
+
+        <button type="button" id="btn-new-print" class="btn btn-secondary btn-full" hidden>
+          🖨️ Naya Document Print Karein
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>🔒 Print hone ke baad aapka document turant delete ho jata hai. Zero storage, zero tracking.</p>
+  </footer>
+
+  <!-- Live Webcam Dialog (Desktop / Optional fallback) -->
+  <dialog id="camera-dialog" aria-labelledby="camera-dialog-title">
+    <div class="dialog-head">
+      <h1 id="camera-dialog-title">Camera Se Photo Khinchein</h1>
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-ghost btn-sm" aria-label="Close camera">✕</button>
+      </form>
+    </div>
+    <div class="camera-body">
+      <video id="webcam-video" autoplay playsinline muted></video>
+      <p id="camera-error" class="inline-error" hidden></p>
+    </div>
+    <div class="dialog-actions">
+      <form method="dialog">
+        <button type="submit" value="cancel" class="btn btn-secondary">Cancel</button>
+      </form>
+      <button type="button" id="btn-snap-webcam" class="btn btn-primary" autofocus>📸 Photo Click Karein</button>
+    </div>
+  </dialog>
+
+  <script defer src="/vendor/pdf-lib.min.js"></script>
+  <script async src="/vendor/opencv.js"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

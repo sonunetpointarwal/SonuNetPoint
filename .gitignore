@@ -1,0 +1,13 @@
+node_modules/
+.env
+print-agent/.env
+server/tmp_uploads/
+server/public_uploads/
+server/data/
+print-agent/tmp_jobs/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.log
+scripts/qr-code.png
+scripts/qr-code.svg

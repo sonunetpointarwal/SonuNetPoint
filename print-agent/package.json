@@ -1,0 +1,11 @@
+{
+  "name": "cyber-cafe-print-agent",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Windows silent print agent using SumatraPDF",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "test": "node --test test/*.test.js"
+  }
+}

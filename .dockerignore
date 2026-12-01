@@ -1,0 +1,10 @@
+node_modules
+server/node_modules
+.env
+print-agent/.env
+server/data
+server/tmp_uploads
+print-agent/tmp_jobs
+*.sqlite*
+*.log
+.git

@@ -1,0 +1,174 @@
+import {
+  escapeHtml,
+  formatDisplayDate,
+  getCategoryIconSvg,
+  renderAdSlot
+} from './layout.js';
+
+export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategories = [] }) {
+  const heroTiles = tilesCategories.filter((c) => c.slug !== 'latest-update').slice(0, 8);
+
+  return `
+  <section class="page-shell hero-section" aria-labelledby="hero-heading">
+    <div class="hero-card">
+      <div class="hero-top-meta">
+        <span class="pill-chip chip-yellow">📍 ${escapeHtml(siteSettings.contactAddress)}</span>
+        <span class="pill-chip chip-green">⚡ Instant Print + Live Form Updates</span>
+      </div>
+
+      <h1 id="hero-heading" class="hero-title">${escapeHtml(siteSettings.cafeName)}</h1>
+      <p class="hero-subtitle">${escapeHtml(siteSettings.siteTagline)} — Latest jobs, admit cards, results, online forms aur self-service document printouts ek hi jagah.</p>
+
+      <div class="hero-search-wrap" data-live-search>
+        <search>
+          <form action="/search" method="GET" class="hero-search-form" role="search">
+            <label for="home-search-input" class="visually-hidden">Search jobs, results, admit cards</label>
+            <span class="search-icon-lead" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
+            <input
+              id="home-search-input"
+              type="search"
+              name="q"
+              placeholder="Search karein: Bihar Police, RRB, Admit Card, Result..."
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="search"
+              aria-autocomplete="list"
+              aria-controls="home-search-results"
+            >
+            <button type="submit" class="btn-pill btn-orange">Search</button>
+          </form>
+        </search>
+        <div id="home-search-results" class="live-search-dropdown" role="region" aria-label="Search suggestions" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tasker-style Colorful Category Tiles -->
+  <section class="page-shell tiles-section" aria-labelledby="tiles-heading">
+    <div class="section-head-row">
+      <div>
+        <h2 id="tiles-heading" class="section-title">Browse Categories</h2>
+        <p class="section-sub">Apni zaroorat ke hisaab se section chunein</p>
+      </div>
+      <a href="/search" class="btn-pill btn-white">All Updates →</a>
+    </div>
+
+    <div class="category-tiles-grid">
+      ${heroTiles.map((cat) => `<a href="/category/${escapeHtml(cat.slug)}" class="tasker-tile tile-${escapeHtml(cat.color_token || 'yellow')}">
+        <span class="tile-wm" aria-hidden="true">${getCategoryIconSvg(cat.icon)}</span>
+        <span class="tile-top">
+          <span class="tile-icon-box">${getCategoryIconSvg(cat.icon)}</span>
+          <span class="tile-label">${escapeHtml(cat.name)}</span>
+        </span>
+        <span class="tile-bottom">
+          <strong class="tile-count">${Number(cat.published_count || 0)}</strong>
+          <span class="tile-meta-txt">${Number(cat.published_count || 0) === 1 ? 'Update' : 'Updates'}</span>
+        </span>
+      </a>`).join('')}
+    </div>
+  </section>
+
+  <!-- Prominent Self-Service Print Banner linking to /print -->
+  <section class="page-shell print-banner-section" aria-labelledby="print-banner-heading">
+    <div class="print-feature-banner">
+      <div class="print-banner-copy">
+        <span class="pill-chip chip-white">🖨️ Self-Service Print Counter</span>
+        <h2 id="print-banner-heading">Phone Se Document Scan Karein &amp; Instant Print Nikaalein</h2>
+        <p>Aadhaar (Front + Back 1 A4 par), PAN, Driving Licence, Voter ID, Passport Photo ya PDF upload karein — CamScanner auto-crop, UPI payment aur turant automatic print. Print ke baad data turant delete hota hai.</p>
+        <div class="print-banner-actions">
+          <a href="/print" class="btn-pill btn-orange btn-lg">
+            ${getCategoryIconSvg('printer')}
+            <span>Start Self-Service Print (/print) →</span>
+          </a>
+        </div>
+      </div>
+      <div class="print-banner-steps" aria-label="How print service works">
+        <div class="mini-step-pill"><strong>1.</strong> Scan / Upload</div>
+        <div class="mini-step-pill"><strong>2.</strong> Auto-Crop A4</div>
+        <div class="mini-step-pill"><strong>3.</strong> Pay UPI</div>
+        <div class="mini-step-pill"><strong>4.</strong> Print &amp; Auto-Delete</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="page-shell">${renderAdSlot('ad_home_mid', siteSettings)}</div>
+
+  <!-- 3-Column Latest Updates Grid (cloned from reference structure, empty until admin publishes) -->
+  <section class="page-shell updates-grid-section" aria-labelledby="updates-heading">
+    <div class="section-head-row">
+      <div>
+        <h2 id="updates-heading" class="section-title">Latest Updates</h2>
+        <p class="section-sub">Har category ke naye sarkari form, admit card aur result updates</p>
+      </div>
+    </div>
+
+    <div class="ous-boxes-grid">
+      ${categoryFeeds.map(({ category, posts }) => `<article class="ous-category-box">
+        <div class="ous-box-header head-${escapeHtml(category.color_token || 'yellow')}">
+          <h3 class="ous-box-title">
+            <span class="head-ico">${getCategoryIconSvg(category.icon)}</span>
+            <span>${escapeHtml(category.name)}</span>
+          </h3>
+          <a href="/category/${escapeHtml(category.slug)}" class="view-all-pill">View All</a>
+        </div>
+        <div class="ous-box-body">
+          ${posts.length
+            ? `<ul class="ous-posts-list">
+                ${posts.map((post) => `<li>
+                  <a href="/post/${escapeHtml(post.slug)}">
+                    <span class="post-dot" aria-hidden="true"></span>
+                    <span class="post-item-text">
+                      <span class="post-item-title">${escapeHtml(post.title)}</span>
+                      <span class="post-item-meta">
+                        ${post.last_date ? `<span class="meta-last-date">Last Date: ${escapeHtml(post.last_date)}</span>` : ''}
+                        <span>${escapeHtml(formatDisplayDate(post.publish_date))}</span>
+                      </span>
+                    </span>
+                  </a>
+                </li>`).join('')}
+              </ul>`
+            : `<div class="empty-state-box">
+                <p class="empty-title">Abhi koi update nahi</p>
+                <p class="empty-sub">Naya update aane par yahan turant dikhega.</p>
+              </div>`}
+        </div>
+      </article>`).join('')}
+    </div>
+  </section>
+
+  <!-- Portal Info & FAQ (clean empty-state friendly local service info) -->
+  <section id="portal-info" class="page-shell portal-info-section" aria-labelledby="info-heading">
+    <div class="info-card">
+      <div class="info-col">
+        <h2 id="info-heading">About ${escapeHtml(siteSettings.cafeName)}</h2>
+        <p><strong>${escapeHtml(siteSettings.cafeName)}</strong> (${escapeHtml(siteSettings.contactAddress)}) par aap naye Sarkari Vacancy forms, Admit Cards, Board/University Results, Answer Keys, aur Scholarships ki sahi jankari pa sakte hain — saath hi bina line mein lage phone se document scan karke turant printout nikaal sakte hain.</p>
+        <div class="info-badges">
+          <span class="pill-chip chip-cream">Online Form Fill-Up</span>
+          <span class="pill-chip chip-cream">Aadhaar / PAN Lamination</span>
+          <span class="pill-chip chip-cream">Self-Service QR Print</span>
+        </div>
+      </div>
+
+      <div class="faq-col">
+        <h3>Frequently Asked Questions (FAQ)</h3>
+        <div class="faq-list">
+          <details class="faq-item">
+            <summary>Mobile se self-service printout kaise nikaalein?</summary>
+            <p>Upar <strong>Print Service</strong> button par click karein, apna document (Aadhaar, PAN, PDF, ya Photo) scan ya upload karein, A4 preview dekh kar UPI se payment karein. Cafe printer par printout apne aap nikal jayega.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Kya print hone ke baad mera document save rehta hai?</summary>
+            <p>Nahi. Print complete hote hi aapka PDF aur saari uploaded photos server aur local PC se turant permanently delete ho jati hain.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Naye form aur result updates kab aate hain?</summary>
+            <p>Sabhi verified job vacancies, admit cards aur results har roz ${escapeHtml(siteSettings.cafeName)} portal par update kiye jate hain.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
