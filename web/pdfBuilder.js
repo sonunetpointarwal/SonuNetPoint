@@ -186,7 +186,7 @@ export function renderA4Preview(previewCanvas, sides, options) {
     }
   }
 
-  // Center double/dashed fold-cut line between Front (left) and Back (right)
+  // Center single dashed fold-cut line between Front (left) and Back (right)
   if (boxes.length === 2 && options.docType !== 'single_page' && options.docType !== 'photo') {
     const b0 = boxes[0];
     const b1 = boxes[1];
@@ -199,10 +199,8 @@ export function renderA4Preview(previewCanvas, sides, options) {
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
-    ctx.moveTo(midX - 1.5, yTop);
-    ctx.lineTo(midX - 1.5, yBot);
-    ctx.moveTo(midX + 1.5, yTop);
-    ctx.lineTo(midX + 1.5, yBot);
+    ctx.moveTo(midX, yTop);
+    ctx.lineTo(midX, yBot);
     ctx.stroke();
     ctx.restore();
   }

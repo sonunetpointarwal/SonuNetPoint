@@ -33,7 +33,7 @@ const state = {
   photoLayout: 'passport_6',
   copies: 1,
   colorMode: 'bw',
-  pricing: { bwPriceInr: 5, colorPriceInr: 15, cafeName: 'Sonu Net Point' },
+  pricing: { bwPriceInr: 10, colorPriceInr: 15, cafeName: 'Sonu Net Point' },
   orderId: null,
   pollTimer: null,
   webcamStream: null

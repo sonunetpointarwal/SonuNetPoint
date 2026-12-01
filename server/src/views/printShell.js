@@ -257,7 +257,7 @@ export function renderPrintPageBody({ siteSettings }) {
           <div class="pill-group">
             <label class="pill-option">
               <input type="radio" name="colorMode" value="bw" checked class="visually-hidden">
-              <span>⚫ Black &amp; White (<span id="rate-bw-label">₹5</span>/copy)</span>
+              <span>⚫ Black &amp; White (<span id="rate-bw-label">₹10</span>/copy)</span>
             </label>
             <label class="pill-option">
               <input type="radio" name="colorMode" value="color" class="visually-hidden">
