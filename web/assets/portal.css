@@ -619,12 +619,21 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
     left: 1rem;
     margin-bottom: 0;
   }
-  .hero-whatsapp-corner {
+  .hero-right-corner {
     position: absolute;
     top: 1rem;
     right: 1rem;
     margin-bottom: 0;
+    align-items: flex-end;
   }
+}
+
+.hero-right-corner {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  margin-bottom: 0.75rem;
 }
 
 .hero-whatsapp-corner {
@@ -636,14 +645,30 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
   border: var(--border);
   border-radius: var(--radius-pill);
   padding: 0.25rem 0.78rem 0.25rem 0.35rem;
-  margin-bottom: 0.75rem;
-  margin-left: 0.35rem;
   font-family: var(--font-display);
   font-size: 0.78rem;
   font-weight: 700;
   text-decoration: none;
   box-shadow: 0 2px 0 var(--ink);
   transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.hero-gmail-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--bg-cream);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.22rem 0.72rem;
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hero-gmail-pill:hover {
+  background: var(--yellow);
 }
 
 .hero-whatsapp-corner:hover {
