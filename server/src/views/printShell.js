@@ -218,7 +218,7 @@ export function renderPrintPageBody({ siteSettings }) {
           <div class="pill-group">
             <label class="pill-option">
               <input type="radio" name="sizeMode" value="actual" checked class="visually-hidden">
-              <span>Size 13:1x8 cm</span>
+              <span>Standard Card Size (9.4 × 5.8 cm)</span>
             </label>
           </div>
         </fieldset>
