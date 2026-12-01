@@ -616,6 +616,11 @@ el.btnPayPrint.addEventListener('click', async () => {
       window.history.replaceState({}, '', nextUrl.toString());
     } catch {}
 
+    if (payData.mode === 'youpi' && payData.checkoutUrl) {
+      window.location.href = payData.checkoutUrl;
+      return;
+    }
+
     goToStep(4);
     startStatusPolling(orderData.orderId);
   } catch (err) {
