@@ -11,6 +11,32 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
   return `
   <section class="page-shell hero-section" aria-labelledby="hero-heading">
     <div class="hero-card">
+      <div class="hero-social-corner" aria-label="Follow & Subscribe">
+        <span class="hero-social-label">Follow &amp; Subscribe</span>
+        <div class="hero-social-icons">
+          <a
+            href="https://www.youtube.com/channel/UC6dlHHOX3yoROZIhzdH6uVA"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-icon-btn"
+            aria-label="Subscribe on YouTube"
+            title="YouTube"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8ZM9.6 15.6V8.4l6.3 3.6-6.3 3.6Z"/></svg>
+          </a>
+          <a
+            href="https://www.facebook.com/profile.php?id=61596862773651"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="social-icon-btn"
+            aria-label="Follow on Facebook"
+            title="Facebook"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.6-1.5h1.6V4.9c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.4-4 4.1V11H7.6v3h2.7v8h3.2Z"/></svg>
+          </a>
+        </div>
+      </div>
+
       <div class="hero-top-meta">
         <span class="pill-chip chip-yellow">📍 ${escapeHtml(siteSettings.contactAddress)}</span>
         <span class="pill-chip chip-green">⚡ Instant Print + Live Form Updates</span>
