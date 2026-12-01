@@ -118,9 +118,7 @@ export function renderPrintPageBody({ siteSettings }) {
         <h2 id="step-2-heading" tabindex="-1">Front Side Scan Karein</h2>
 
         <div id="capture-picker" class="capture-box">
-          <div class="capture-tips">
-            <p id="step-2-sub">💡 Saaf roshni mein seedhi jagah rakh kar photo khinchein ya gallery se chunein.</p>
-          </div>
+          <p id="step-2-sub" class="section-sub">💡 Saaf roshni mein seedhi jagah rakh kar photo khinchein ya gallery se chunein.</p>
 
           <div class="capture-actions">
             <button type="button" id="btn-camera-capture" class="btn btn-primary btn-lg">
