@@ -52,7 +52,12 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
           </span>
           <span>Contact Me</span>
         </a>
-        ${siteSettings.contactEmail ? `<a href="mailto:${escapeHtml(siteSettings.contactEmail)}" class="hero-gmail-pill" aria-label="Email ${escapeHtml(siteSettings.contactEmail)}">✉️ ${escapeHtml(siteSettings.contactEmail)}</a>` : ''}
+        ${siteSettings.contactEmail ? `<a href="mailto:${escapeHtml(siteSettings.contactEmail)}" class="hero-gmail-pill" aria-label="Email ${escapeHtml(siteSettings.contactEmail)}">
+          <span class="gmail-icon-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none"><path d="M3 6.5v11a1.5 1.5 0 0 0 1.5 1.5H7v-7.5l5 3.7 5-3.7V19h2.5a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 19.5 5l-7.5 5.6L4.5 5A1.5 1.5 0 0 0 3 6.5Z" fill="#EA4335"/></svg>
+          </span>
+          <span>${escapeHtml(siteSettings.contactEmail)}</span>
+        </a>` : ''}
       </div>
 
       <div class="hero-top-meta">
