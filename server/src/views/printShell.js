@@ -116,11 +116,10 @@ export function renderPrintPageBody({ siteSettings }) {
         </div>
 
         <h2 id="step-2-heading" tabindex="-1">Front Side Scan Karein</h2>
-        <p class="section-sub" id="step-2-sub">Saaf roshni mein photo khinchein ya gallery se chunein</p>
 
         <div id="capture-picker" class="capture-box">
           <div class="capture-tips">
-            <p>💡 Card ko dark table ya seedhi jagah rakhein taaki corners auto-crop ho sakein.</p>
+            <p id="step-2-sub">💡 Saaf roshni mein seedhi jagah rakh kar photo khinchein ya gallery se chunein.</p>
           </div>
 
           <div class="capture-actions">
@@ -132,10 +131,6 @@ export function renderPrintPageBody({ siteSettings }) {
             <button type="button" id="btn-gallery-pick" class="btn btn-secondary btn-lg">
               <span aria-hidden="true">🖼️</span>
               <span>Gallery se chuno</span>
-            </button>
-
-            <button type="button" id="btn-live-webcam" class="btn btn-ghost btn-sm" hidden>
-              🎥 Live Webcam Use Karein (Desktop)
             </button>
           </div>
 
@@ -371,24 +366,5 @@ export function renderPrintPageBody({ siteSettings }) {
       </section>
     </div>
 
-    <!-- Live Webcam Dialog -->
-    <dialog id="camera-dialog" aria-labelledby="camera-dialog-title">
-      <div class="dialog-head">
-        <h2 id="camera-dialog-title">Camera Se Photo Khinchein</h2>
-        <form method="dialog">
-          <button type="submit" value="cancel" class="btn btn-ghost btn-sm" aria-label="Close camera">✕</button>
-        </form>
-      </div>
-      <div class="camera-body">
-        <video id="webcam-video" autoplay playsinline muted></video>
-        <p id="camera-error" class="inline-error" hidden></p>
-      </div>
-      <div class="dialog-actions">
-        <form method="dialog">
-          <button type="submit" value="cancel" class="btn btn-secondary">Cancel</button>
-        </form>
-        <button type="button" id="btn-snap-webcam" class="btn btn-primary" autofocus>📸 Photo Click Karein</button>
-      </div>
-    </dialog>
   </section>`;
 }

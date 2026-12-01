@@ -183,8 +183,8 @@ function openCaptureForSide(side) {
     ? 'image/*,application/pdf'
     : 'image/*';
   el.step2Sub.textContent = state.docType === 'single_page'
-    ? 'Photo click karein ya gallery se Image / PDF chunein'
-    : 'Saaf roshni mein photo khinchein ya gallery se chunein';
+    ? '💡 Saaf roshni mein photo click karein ya gallery se Image / PDF chunein.'
+    : '💡 Saaf roshni mein seedhi jagah rakh kar photo khinchein ya gallery se chunein.';
 
   showScanSubView('capture');
   announce(sideTitle);
@@ -430,44 +430,6 @@ el.btnGallery.addEventListener('click', () => {
 
 el.inputCamera.addEventListener('change', (e) => handleSelectedFile(e.target.files?.[0]));
 el.inputGallery.addEventListener('change', (e) => handleSelectedFile(e.target.files?.[0]));
-
-// Desktop webcam option when getUserMedia exists
-if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && !window.matchMedia('(pointer: coarse)').matches) {
-  el.btnLiveWebcam.hidden = false;
-}
-
-el.btnLiveWebcam.addEventListener('click', async () => {
-  el.cameraError.hidden = true;
-  el.cameraDialog.showModal();
-  try {
-    state.webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
-    el.webcamVideo.srcObject = state.webcamStream;
-  } catch (err) {
-    el.cameraError.hidden = false;
-    el.cameraError.textContent = 'Camera access nahi mila: ' + err.message;
-  }
-});
-
-el.cameraDialog.addEventListener('close', () => {
-  if (state.webcamStream) {
-    state.webcamStream.getTracks().forEach((t) => t.stop());
-    state.webcamStream = null;
-  }
-  el.webcamVideo.srcObject = null;
-});
-
-el.btnSnapWebcam.addEventListener('click', () => {
-  const video = el.webcamVideo;
-  if (!video.videoWidth) return;
-  const c = document.createElement('canvas');
-  c.width = video.videoWidth;
-  c.height = video.videoHeight;
-  c.getContext('2d').drawImage(video, 0, 0);
-  c.toBlob((blob) => {
-    el.cameraDialog.close();
-    if (blob) handleSelectedFile(blob);
-  }, 'image/jpeg', 0.92);
-});
 
 el.btnRotateImg.addEventListener('click', async () => {
   const side = state.activeSide;
