@@ -254,14 +254,12 @@ export function renderFooter({ siteSettings, footerCategories = [] }) {
         </div>
         <p class="footer-copy">${escapeHtml(siteSettings.cafeName)} — Local cyber cafe portal &amp; instant self-service document print counter at ${escapeHtml(siteSettings.contactAddress)}.</p>
 
-        <h3 style="margin-top: 0.75rem;">Contact &amp; Connect</h3>
+        <h3 style="margin-top: 0.75rem;">Location</h3>
         <ul class="footer-contact-list">
           <li>
-            <strong>Location:</strong> ${escapeHtml(siteSettings.contactAddress)}
+            <strong>Address:</strong> ${escapeHtml(siteSettings.contactAddress)}
             <a href="https://www.google.com/maps/place/Sonu+net+point/@25.2173555,84.837391,18z/data=!4m14!1m7!3m6!1s0x398d498876501ee1:0x765c9fed0008537b!2sSonu+net+point!8m2!3d25.2173215!4d84.8373856!16s%2Fg%2F11jb4hzkkx!3m5!1s0x398d498876501ee1:0x765c9fed0008537b!8m2!3d25.2173215!4d84.8373856!16s%2Fg%2F11jb4hzkkx?entry=ttu&amp;g_ep=EgoyMDI2MTEyMy4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer" class="btn-pill btn-white btn-sm" style="margin-left: 0.35rem; min-height: 28px; padding: 0.2rem 0.65rem; font-size: 0.76rem; background: #FFCE62;">📍 Map ↗</a>
           </li>
-          <li><strong>Phone:</strong> <a href="tel:${escapeHtml(phoneDisplay)}">${escapeHtml(phoneDisplay)}</a></li>
-          <li><strong>WhatsApp:</strong> <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(waDisplay)}</a></li>
           ${siteSettings.contactEmail ? `<li><strong>Email:</strong> <a href="mailto:${escapeHtml(siteSettings.contactEmail)}">${escapeHtml(siteSettings.contactEmail)}</a></li>` : ''}
         </ul>
         ${socialLinks.length ? `<div class="footer-socials">${socialLinks.map((s) => `<a href="${escapeHtml(s.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label)}</a>`).join('')}</div>` : ''}

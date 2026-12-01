@@ -619,6 +619,47 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
     left: 1rem;
     margin-bottom: 0;
   }
+  .hero-whatsapp-corner {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    margin-bottom: 0;
+  }
+}
+
+.hero-whatsapp-corner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--green);
+  color: var(--ink);
+  border: var(--border);
+  border-radius: var(--radius-pill);
+  padding: 0.25rem 0.78rem 0.25rem 0.35rem;
+  margin-bottom: 0.75rem;
+  margin-left: 0.35rem;
+  font-family: var(--font-display);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 0 var(--ink);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.hero-whatsapp-corner:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--ink);
+}
+
+.wa-icon-badge {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: var(--surface);
+  color: #16A34A;
+  display: inline-grid;
+  place-items: center;
 }
 
 .hero-top-meta {

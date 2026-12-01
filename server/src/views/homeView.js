@@ -7,6 +7,8 @@ import {
 
 export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategories = [] }) {
   const heroTiles = tilesCategories.filter((c) => c.slug !== 'latest-update').slice(0, 8);
+  const waRaw = String(siteSettings.contactWhatsapp || '9801854128').replace(/\D/g, '');
+  const waHref = waRaw.length === 10 ? `https://wa.me/91${waRaw}` : `https://wa.me/${waRaw}`;
 
   return `
   <section class="page-shell hero-section" aria-labelledby="hero-heading">
@@ -36,6 +38,19 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
           </a>
         </div>
       </div>
+
+      <a
+        href="${escapeHtml(waHref)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hero-whatsapp-corner"
+        aria-label="Contact on WhatsApp"
+      >
+        <span class="wa-icon-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6A11.9 11.9 0 0 0 12 24c6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.5ZM12 21.8c-1.8 0-3.6-.5-5.1-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.8 9.8 0 0 1 2.2 12c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8Zm5.4-7.3c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3Z"/></svg>
+        </span>
+        <span>Contact Me</span>
+      </a>
 
       <div class="hero-top-meta">
         <span class="pill-chip chip-yellow">📍 ${escapeHtml(siteSettings.contactAddress)}</span>
