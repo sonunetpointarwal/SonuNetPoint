@@ -33,8 +33,17 @@ const state = {
   photoLayout: 'passport_6',
   copies: 1,
   colorMode: 'bw',
-  pricing: { bwPriceInr: 10, colorPriceInr: 15, cafeName: 'Sonu Net Point' },
+  pricing: {
+    bwPriceInr: 10,
+    colorPriceInr: 15,
+    cafeName: 'Sonu Net Point',
+    contactAddress: 'Kinjer, Arwal, Bihar',
+    paymentMode: 'mock',
+    razorpayEnabled: false
+  },
   orderId: null,
+  orderMeta: null,
+  razorpayOrder: null,
   pollTimer: null,
   webcamStream: null
 };
@@ -97,10 +106,22 @@ const el = {
   payAmountDisplay: document.getElementById('pay-amount-display'),
   upiQrBox: document.getElementById('upi-qr-box'),
   upiQrContainer: document.getElementById('upi-qr-container'),
+  btnRazorpayOpen: document.getElementById('btn-razorpay-open'),
   btnUpiIntent: document.getElementById('btn-upi-intent'),
   btnYoupiCheckout: document.getElementById('btn-youpi-checkout'),
   mockPayPanel: document.getElementById('mock-pay-panel'),
   btnMockPay: document.getElementById('btn-mock-pay'),
+  waitingNote: document.getElementById('waiting-note'),
+  paymentReceipt: document.getElementById('payment-receipt'),
+  receiptStoreName: document.getElementById('receipt-store-name'),
+  receiptStoreAddr: document.getElementById('receipt-store-addr'),
+  receiptOrderId: document.getElementById('receipt-order-id'),
+  receiptPaymentId: document.getElementById('receipt-payment-id'),
+  receiptAmount: document.getElementById('receipt-amount'),
+  receiptDatetime: document.getElementById('receipt-datetime'),
+  receiptDetails: document.getElementById('receipt-details'),
+  receiptFootStore: document.getElementById('receipt-foot-store'),
+  btnPrintReceipt: document.getElementById('btn-print-receipt'),
   liveStatusPanel: document.getElementById('live-status-panel'),
   statusTimelineItems: Array.from(document.querySelectorAll('#status-timeline li')),
   terminalMessage: document.getElementById('terminal-message'),
@@ -309,9 +330,12 @@ async function fetchConfig() {
     if (res.ok) {
       const cfg = await res.json();
       state.pricing = {
-        bwPriceInr: Number(cfg.bwPriceInr) || 5,
+        bwPriceInr: Number(cfg.bwPriceInr) || 10,
         colorPriceInr: Number(cfg.colorPriceInr) || 15,
-        cafeName: cfg.cafeName || 'Sonu Net Point'
+        cafeName: cfg.cafeName || 'Sonu Net Point',
+        contactAddress: cfg.contactAddress || 'Kinjer, Arwal, Bihar',
+        paymentMode: cfg.paymentMode || 'mock',
+        razorpayEnabled: Boolean(cfg.razorpayEnabled)
       };
       if (el.cafeNameLabel) {
         el.cafeNameLabel.textContent = `${state.pricing.cafeName} — Self-Service Smart Print`;
@@ -321,6 +345,134 @@ async function fetchConfig() {
   } catch {
     // Keep default pricing when offline / phase A standalone
   }
+}
+
+function isRazorpayFlow() {
+  return state.pricing.paymentMode === 'razorpay'
+    || (state.pricing.paymentMode !== 'mock' && state.pricing.paymentMode !== 'youpi' && state.pricing.razorpayEnabled);
+}
+
+function formatReceiptDateTime(isoOrDate) {
+  const dt = isoOrDate ? new Date(isoOrDate) : new Date();
+  if (Number.isNaN(dt.getTime())) return String(isoOrDate || '');
+  return dt.toLocaleString('en-IN', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+}
+
+function renderReceipt({ orderId, paymentId, amountStr, amountPaise, paidAt, docType, copies, colorMode }) {
+  const storeName = 'Sonu Net Point';
+  const rupeesText = amountStr !== undefined && amountStr !== null
+    ? Number(amountStr).toFixed(2)
+    : ((Number(amountPaise) || 0) / 100).toFixed(2);
+  const modeText = colorMode === 'color' ? 'Colour' : 'B/W';
+  const docLabel = DOC_LABELS[docType] || docType || 'Document';
+
+  el.receiptStoreName.textContent = storeName;
+  el.receiptStoreAddr.textContent = state.pricing.contactAddress || 'Kinjer, Arwal, Bihar';
+  el.receiptOrderId.textContent = orderId || '-';
+  el.receiptPaymentId.textContent = paymentId || '-';
+  el.receiptAmount.textContent = `₹${rupeesText}`;
+  el.receiptDatetime.textContent = formatReceiptDateTime(paidAt);
+  el.receiptDetails.textContent = `${docLabel} • ${copies || 1}x (${modeText})`;
+  el.receiptFootStore.textContent = storeName;
+  el.paymentReceipt.hidden = false;
+}
+
+async function openRazorpayCheckout(orderData) {
+  let rzpOrder = state.razorpayOrder;
+  if (!rzpOrder || rzpOrder.localOrderId !== orderData.orderId) {
+    const createRes = await fetch('/api/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        orderId: orderData.orderId,
+        amount: Number(orderData.amount)
+      })
+    });
+    rzpOrder = await createRes.json();
+    if (!createRes.ok) {
+      throw new Error(rzpOrder.error || 'Razorpay order create karne mein error');
+    }
+    state.razorpayOrder = rzpOrder;
+  }
+
+  if (typeof window.Razorpay !== 'function') {
+    throw new Error('Razorpay Checkout load nahi ho paya. Page refresh karke dobara try karein.');
+  }
+
+  const rzp = new window.Razorpay({
+    key: rzpOrder.key_id,
+    amount: rzpOrder.amount,
+    currency: 'INR',
+    name: 'Sonu Net Point',
+    description: `Print Order ${orderData.orderId}`,
+    order_id: rzpOrder.order_id,
+    theme: {
+      color: '#EB7B26'
+    },
+    handler: async function (response) {
+      try {
+        const verifyRes = await fetch('/api/verify-payment', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+            orderId: orderData.orderId
+          })
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyRes.ok || !verifyData.verified) {
+          throw new Error(verifyData.error || 'Payment verify karne mein error');
+        }
+
+        renderReceipt({
+          orderId: verifyData.orderId || orderData.orderId,
+          paymentId: response.razorpay_payment_id,
+          amountStr: verifyData.amount || orderData.amount,
+          amountPaise: verifyData.amountPaise || rzpOrder.amount,
+          paidAt: verifyData.paidAt || new Date().toISOString(),
+          docType: orderData.docType || state.docType,
+          copies: orderData.copies || state.copies,
+          colorMode: orderData.colorMode || state.colorMode
+        });
+
+        updateTimelineUI({ status: verifyData.status || 'paid' });
+        startStatusPolling(orderData.orderId);
+        announce('UPI payment verified. Printing receipt.');
+
+        void el.paymentReceipt.offsetHeight;
+        if (typeof window.print === 'function') {
+          window.print();
+        }
+      } catch (err) {
+        el.uploadError.hidden = false;
+        el.uploadError.textContent = err.message || 'Payment verification failed.';
+        goToStep(4);
+      }
+    },
+    modal: {
+      ondismiss: () => {
+        el.btnRazorpayOpen.hidden = false;
+        announce('Razorpay popup band ho gaya. Payment karne ke liye Pay button dabayein.');
+      }
+    }
+  });
+
+  rzp.on('payment.failed', (failEvent) => {
+    const reason = failEvent?.error?.description || 'UPI payment fail ho gaya. Dobara try karein.';
+    alert(reason);
+  });
+
+  rzp.open();
 }
 
 function updateTimelineUI(statusPayload) {
@@ -567,6 +719,42 @@ el.btnPayPrint.addEventListener('click', async () => {
     }
 
     state.orderId = orderData.orderId;
+    state.orderMeta = orderData;
+    state.razorpayOrder = null;
+
+    el.orderIdDisplay.textContent = orderData.orderId;
+    el.payAmountDisplay.textContent = `₹${Number(orderData.amount).toFixed(2)}`;
+    el.paymentReceipt.hidden = true;
+    el.terminalMessage.hidden = true;
+    el.btnNewPrint.hidden = true;
+    el.paymentPanel.hidden = false;
+    el.liveStatusPanel.hidden = true;
+
+    try {
+      const nextUrl = new URL(window.location.href);
+      nextUrl.searchParams.set('orderId', orderData.orderId);
+      window.history.replaceState({}, '', nextUrl.toString());
+    } catch {}
+
+    if (isRazorpayFlow()) {
+      el.upiQrContainer.innerHTML = '';
+      el.upiQrBox.hidden = true;
+      el.btnUpiIntent.hidden = true;
+      el.btnYoupiCheckout.hidden = true;
+      el.mockPayPanel.hidden = true;
+      el.btnRazorpayOpen.hidden = false;
+      if (el.waitingNote) {
+        el.waitingNote.textContent = '💳 Razorpay UPI QR window mein payment complete karein.';
+      }
+      goToStep(4);
+      await openRazorpayCheckout(orderData);
+      return;
+    }
+
+    el.btnRazorpayOpen.hidden = true;
+    if (el.waitingNote) {
+      el.waitingNote.textContent = '⏳ Payment confirm hone ka intezar hai... (Auto-checking every 2s)';
+    }
 
     const payRes = await fetch(`/api/orders/${encodeURIComponent(orderData.orderId)}/pay`, {
       method: 'POST',
@@ -582,7 +770,6 @@ el.btnPayPrint.addEventListener('click', async () => {
       return;
     }
 
-    el.orderIdDisplay.textContent = orderData.orderId;
     el.payAmountDisplay.textContent = `₹${Number(payData.amount || orderData.amount).toFixed(2)}`;
 
     el.upiQrContainer.innerHTML = '';
@@ -610,16 +797,6 @@ el.btnPayPrint.addEventListener('click', async () => {
     }
 
     el.mockPayPanel.hidden = payData.mode !== 'mock';
-    el.terminalMessage.hidden = true;
-    el.btnNewPrint.hidden = true;
-    el.paymentPanel.hidden = false;
-    el.liveStatusPanel.hidden = true;
-
-    try {
-      const nextUrl = new URL(window.location.href);
-      nextUrl.searchParams.set('orderId', orderData.orderId);
-      window.history.replaceState({}, '', nextUrl.toString());
-    } catch {}
 
     goToStep(4);
     startStatusPolling(orderData.orderId);
@@ -629,6 +806,31 @@ el.btnPayPrint.addEventListener('click', async () => {
   } finally {
     el.btnPayPrint.disabled = false;
     el.btnPayPrint.textContent = origLabel;
+  }
+});
+
+el.btnRazorpayOpen.addEventListener('click', async () => {
+  if (!state.orderId) return;
+  const orderData = state.orderMeta || {
+    orderId: state.orderId,
+    amount: state.colorMode === 'color' ? state.pricing.colorPriceInr : state.pricing.bwPriceInr,
+    docType: state.docType,
+    copies: state.copies,
+    colorMode: state.colorMode
+  };
+  el.btnRazorpayOpen.disabled = true;
+  try {
+    await openRazorpayCheckout(orderData);
+  } catch (err) {
+    alert(err.message || 'Razorpay Checkout open karne mein error');
+  } finally {
+    el.btnRazorpayOpen.disabled = false;
+  }
+});
+
+el.btnPrintReceipt.addEventListener('click', () => {
+  if (typeof window.print === 'function') {
+    window.print();
   }
 });
 
@@ -652,6 +854,9 @@ el.btnMockPay.addEventListener('click', async () => {
 el.btnNewPrint.addEventListener('click', () => {
   stopStatusPolling();
   state.orderId = null;
+  state.orderMeta = null;
+  state.razorpayOrder = null;
+  el.paymentReceipt.hidden = true;
   state.rawCanvases = { front: null, back: null };
   state.corners = { front: null, back: null };
   state.croppedBase = { front: null, back: null };
@@ -676,9 +881,25 @@ async function resumeOrderFromQuery() {
     if (!res.ok) return;
     const data = await res.json();
     state.orderId = data.orderId;
+    state.orderMeta = data;
     el.orderIdDisplay.textContent = data.orderId;
     el.payAmountDisplay.textContent = `₹${Number(data.amount).toFixed(2)}`;
     el.mockPayPanel.hidden = true;
+    el.btnRazorpayOpen.hidden = !(isRazorpayFlow() && data.status === 'unpaid');
+    if (data.paymentStatus === 'PAID_VIA_UPI' || (data.paymentId && String(data.paymentId).startsWith('pay_'))) {
+      renderReceipt({
+        orderId: data.orderId,
+        paymentId: data.paymentId,
+        amountStr: data.amount,
+        amountPaise: data.amountPaise,
+        paidAt: data.paidAt || data.createdAt,
+        docType: data.docType,
+        copies: data.copies,
+        colorMode: data.colorMode
+      });
+    } else {
+      el.paymentReceipt.hidden = true;
+    }
     goToStep(4);
     updateTimelineUI(data);
     if (!['deleted', 'expired', 'failed'].includes(data.status)) {
@@ -700,5 +921,4 @@ window.__cafePrintTest = {
   })
 };
 
-fetchConfig();
-resumeOrderFromQuery();
+fetchConfig().then(() => resumeOrderFromQuery());

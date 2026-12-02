@@ -20,7 +20,7 @@ import { renderDocument, hasAnyEnabledAd, escapeHtml } from './views/layout.js';
 import { renderPrintPageBody } from './views/printShell.js';
 import { renderNotFoundPage } from './views/notFoundView.js';
 
-export function createApp(config) {
+export function createApp(config, options = {}) {
   const db = new CafeDatabase(config);
   const fileStore = new PrivateFileStore(config.uploadTmpDir);
   const publicImageStore = new PublicImageStore(config.publicUploadsDir);
@@ -28,6 +28,7 @@ export function createApp(config) {
   const uploadMiddleware = createUploadMiddleware(config);
   const imageUploadMiddleware = createPublicImageUploadMiddleware(config);
   const processWebhookEvent = createWebhookProcessor({ db, config });
+  const razorpayClientFactory = options.razorpayClientFactory || null;
 
   const app = express();
   if (config.trustProxy) {
@@ -119,7 +120,8 @@ export function createApp(config) {
     fileStore,
     config,
     uploadMiddleware,
-    processWebhookEvent
+    processWebhookEvent,
+    razorpayClientFactory
   }));
 
   app.use('/api/agent', createAgentRoutes({
@@ -231,11 +233,14 @@ export function createApp(config) {
 
   app.use('/', publicPortalCsp, publicBundle.router);
 
-  // Integrated Print Service Section at /print (NO third-party ads; OpenCV WASM CSP scoped here)
+  // Integrated Print Service Section at /print (NO third-party ads; OpenCV WASM + Razorpay Checkout CSP scoped here)
   const printCsp = helmet.contentSecurityPolicy({
     directives: {
       ...baseCspDirectives,
-      scriptSrc: ["'self'", "'unsafe-eval'", "'wasm-unsafe-eval'"]
+      scriptSrc: ["'self'", "'unsafe-eval'", "'wasm-unsafe-eval'", 'https://checkout.razorpay.com', 'https://*.razorpay.com'],
+      styleSrc: [...fontStyleHosts, "'unsafe-inline'"],
+      frameSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com', 'https://*.razorpay.com'],
+      connectSrc: ["'self'", 'https://api.razorpay.com', 'https://lumberjack.razorpay.com', 'https://checkout.razorpay.com', 'https://*.razorpay.com']
     }
   });
 
@@ -255,6 +260,7 @@ export function createApp(config) {
       extraFooterScripts: [
         '<script defer src="/print/vendor/pdf-lib.min.js"></script>',
         '<script async src="/print/vendor/opencv.js"></script>',
+        '<script src="https://checkout.razorpay.com/v1/checkout.js"></script>',
         '<script type="module" src="/print/app.js"></script>'
       ].join('\n  ')
     });

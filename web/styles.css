@@ -890,3 +890,150 @@
   gap: 0.65rem;
   margin-top: 0.85rem;
 }
+
+/* Thermal / A4 Payment Receipt */
+.receipt-card {
+  max-width: 360px;
+  margin: 0 auto 1.25rem;
+  padding: 1rem 1.05rem;
+  background: #ffffff;
+  color: #111111;
+  border: 2px dashed #111111;
+  border-radius: 14px;
+  box-shadow: 0 4px 0 #111111;
+}
+
+.receipt-header {
+  text-align: center;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1.5px dashed #111111;
+}
+
+.receipt-store {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.receipt-addr {
+  margin: 0.2rem 0 0.5rem;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+.receipt-status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  border: 1.5px solid #111111;
+  background: #BCEFD0;
+  color: #064E3B;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+}
+
+.receipt-rows {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+}
+
+.receipt-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  border-bottom: 1px dotted #D1D5DB;
+  padding-bottom: 0.35rem;
+}
+
+.receipt-row dt {
+  color: var(--ink-muted);
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.receipt-row dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  word-break: break-all;
+}
+
+.receipt-foot {
+  margin: 0.75rem 0;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+@media print {
+  @page {
+    margin: 6mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .site-header,
+  .mobile-quick-strip,
+  .site-footer,
+  .ad-header-shell,
+  .ad-footer-shell,
+  .ad-slot-sticky,
+  .print-hero-strip,
+  .stepper-nav,
+  #step-1,
+  #step-2,
+  #step-3,
+  #step-4-heading,
+  .order-id-pill,
+  #payment-panel,
+  #live-status-panel,
+  .no-print {
+    display: none !important;
+  }
+
+  .portal-main,
+  .page-shell,
+  .print-portal-wrap,
+  .app-main,
+  #step-4 {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    max-width: 100% !important;
+  }
+
+  #payment-receipt:not([hidden]) {
+    display: block !important;
+    width: 100% !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 10px !important;
+    border: 1px dashed #000000 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+  }
+
+  .receipt-status-badge {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #000000 !important;
+  }
+}

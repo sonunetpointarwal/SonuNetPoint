@@ -73,6 +73,7 @@ export class CafeDatabase {
         color_mode TEXT NOT NULL DEFAULT 'bw',
         size_mode TEXT NOT NULL DEFAULT 'actual',
         file_path TEXT,
+        gateway_order_id TEXT,
         payment_id TEXT,
         payment_utr TEXT,
         payment_status TEXT,
@@ -176,6 +177,12 @@ export class CafeDatabase {
 
       CREATE INDEX IF NOT EXISTS idx_admin_sessions_exp ON admin_sessions(expires_at);
     `);
+
+    const orderCols = this.db.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
+    if (!orderCols.includes('gateway_order_id')) {
+      this.db.exec('ALTER TABLE orders ADD COLUMN gateway_order_id TEXT;');
+    }
+    this.db.exec('CREATE INDEX IF NOT EXISTS idx_orders_gateway_order_id ON orders(gateway_order_id);');
   }
 
   _seedSettings(config) {
@@ -289,11 +296,25 @@ export class CafeDatabase {
     return this.db.prepare('SELECT * FROM orders WHERE id = ?').get(id) || null;
   }
 
-  setOrderPaymentInfo(id, { paymentId, paymentStatus }) {
+  getOrderByGatewayOrderId(gatewayOrderId) {
+    const clean = String(gatewayOrderId || '').trim();
+    if (!clean) return null;
+    return this.db.prepare(
+      'SELECT * FROM orders WHERE gateway_order_id = ? OR payment_id = ? ORDER BY created_at DESC LIMIT 1'
+    ).get(clean, clean) || null;
+  }
+
+  setOrderPaymentInfo(id, { paymentId, paymentStatus, gatewayOrderId }) {
     const now = new Date().toISOString();
-    this.db.prepare(`
-      UPDATE orders SET payment_id = ?, payment_status = ?, updated_at = ? WHERE id = ?
-    `).run(paymentId || null, paymentStatus || null, now, id);
+    if (gatewayOrderId !== undefined) {
+      this.db.prepare(`
+        UPDATE orders SET gateway_order_id = ?, payment_id = ?, payment_status = ?, updated_at = ? WHERE id = ?
+      `).run(gatewayOrderId || null, paymentId || null, paymentStatus || null, now, id);
+    } else {
+      this.db.prepare(`
+        UPDATE orders SET payment_id = ?, payment_status = ?, updated_at = ? WHERE id = ?
+      `).run(paymentId || null, paymentStatus || null, now, id);
+    }
     return this.getOrder(id);
   }
 

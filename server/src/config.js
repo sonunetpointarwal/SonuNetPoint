@@ -78,7 +78,9 @@ export function getConfig(overrides = {}) {
     contactPhone: (env.CONTACT_PHONE || '9801854128').trim(),
     contactWhatsapp: (env.CONTACT_WHATSAPP || '9801854128').trim(),
     contactEmail: (env.CONTACT_EMAIL || 'sonunetpointarwal@gmail.com').trim(),
-    paymentMode: (env.PAYMENT_MODE || 'mock').trim().toLowerCase(),
+    paymentMode: (env.PAYMENT_MODE || '').trim().toLowerCase() || ((env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) ? 'razorpay' : 'mock'),
+    razorpayKeyId: (env.RAZORPAY_KEY_ID || '').trim(),
+    razorpayKeySecret: (env.RAZORPAY_KEY_SECRET || '').trim(),
     mockUpiVpa: (env.MOCK_UPI_VPA || 'cafe@upi').trim(),
     mockPayeeName: (env.MOCK_PAYEE_NAME || env.CAFE_NAME || 'Sonu Net Point').trim(),
     youpiApiUrl: (env.YOUPI_GATEWAY_URL || env.YOUPI_API_URL || 'http://localhost:6100').replace(/\/+$/, ''),
@@ -122,6 +124,11 @@ export function validateProductionConfig(config) {
   if (config.paymentMode === 'youpi') {
     if (!config.youpiMerchantId || !config.youpiMerchantKey || !config.youpiWebhookSecret) {
       throw new Error('Production error: YOUPI_MERCHANT_ID, YOUPI_MERCHANT_KEY, and YOUPI_WEBHOOK_SECRET are required when PAYMENT_MODE=youpi.');
+    }
+  }
+  if (config.paymentMode === 'razorpay') {
+    if (!config.razorpayKeyId || !config.razorpayKeySecret) {
+      throw new Error('Production error: RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET are required when PAYMENT_MODE=razorpay.');
     }
   }
 }

@@ -1,0 +1,201 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { PDFDocument } from 'pdf-lib';
+import { getConfig, validateProductionConfig } from '../src/config.js';
+import { createApp } from '../src/app.js';
+
+async function makePdfBuf() {
+  const doc = await PDFDocument.create();
+  doc.addPage([595.28, 841.89]);
+  return Buffer.from(await doc.save());
+}
+
+test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /print checkout HTML', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'razorpay-test-'));
+  const keyId = 'rzp_test_sonunet12345';
+  const keySecret = 'rzp_secret_sonunet_9876543210';
+  const createdRzpOrders = [];
+  let seq = 1;
+
+  const razorpayClientFactory = ({ key_id, key_secret }) => {
+    assert.equal(key_id, keyId);
+    assert.equal(key_secret, keySecret);
+    return {
+      orders: {
+        create: async (payload) => {
+          createdRzpOrders.push(payload);
+          return {
+            id: `order_RzpTest00${seq++}`,
+            entity: 'order',
+            amount: payload.amount,
+            currency: payload.currency,
+            receipt: payload.receipt,
+            status: 'created'
+          };
+        }
+      }
+    };
+  };
+
+  const config = getConfig({
+    NODE_ENV: 'production',
+    PUBLIC_URL: 'https://sonu-net-point.onrender.com',
+    TRUST_PROXY: 'true',
+    DB_PATH: path.join(tmpRoot, 'test.sqlite'),
+    UPLOAD_TMP_DIR: path.join(tmpRoot, 'uploads'),
+    PUBLIC_UPLOADS_DIR: path.join(tmpRoot, 'pub_uploads'),
+    AGENT_SECRET: 'prod-agent-secret-0123456789abcdef',
+    ADMIN_PATH: '/sn-panel-x7k2',
+    ADMIN_USERNAME: 'owner',
+    ADMIN_PASSWORD: 'StrongPassword99',
+    ADMIN_SESSION_SECRET: 'prod-session-secret-0123456789abcdef',
+    PAYMENT_MODE: 'razorpay',
+    DEFAULT_BW_PRICE_INR: '10',
+    DEFAULT_COLOR_PRICE_INR: '15',
+    RAZORPAY_KEY_ID: keyId,
+    RAZORPAY_KEY_SECRET: keySecret
+  });
+
+  validateProductionConfig(config);
+
+  const { app, db } = createApp(config, { razorpayClientFactory });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+  const httpsHeaders = { 'X-Forwarded-Proto': 'https' };
+
+  try {
+    // 1. /api/config exposes razorpay paymentMode cleanly without keySecret
+    const cfgRes = await fetch(`${baseUrl}/api/config`, { headers: httpsHeaders });
+    assert.equal(cfgRes.status, 200);
+    const cfgJson = await cfgRes.json();
+    assert.equal(cfgJson.paymentMode, 'razorpay');
+    assert.equal(cfgJson.razorpayEnabled, true);
+    assert.equal(cfgJson.bwPriceInr, 10);
+    assert.equal(cfgJson.colorPriceInr, 15);
+    assert.equal(cfgJson.razorpayKeySecret, undefined);
+
+    // 2. /print page loads checkout.razorpay.com + includes receipt container + sets CSP
+    const printRes = await fetch(`${baseUrl}/print`, { headers: httpsHeaders });
+    assert.equal(printRes.status, 200);
+    const cspHeader = printRes.headers.get('content-security-policy') || '';
+    assert.match(cspHeader, /checkout\.razorpay\.com/);
+    const printHtml = await printRes.text();
+    assert.match(printHtml, /<script src="https:\/\/checkout\.razorpay\.com\/v1\/checkout\.js"><\/script>/);
+    assert.match(printHtml, /id="payment-receipt"/);
+    assert.match(printHtml, /PAID VIA UPI/);
+
+    // 3. Create print order (1 copy B/W = ₹10.00 = 1000 paise)
+    const form = new FormData();
+    form.append('file', new Blob([await makePdfBuf()], { type: 'application/pdf' }), 'card.pdf');
+    form.append('docType', 'aadhaar');
+    form.append('copies', '1');
+    form.append('colorMode', 'bw');
+
+    const orderRes = await fetch(`${baseUrl}/api/orders`, {
+      method: 'POST',
+      headers: httpsHeaders,
+      body: form
+    });
+    assert.equal(orderRes.status, 201);
+    const localOrder = await orderRes.json();
+    assert.equal(localOrder.amountPaise, 1000);
+
+    // 4. POST /api/create-order uses authoritative DB amount and ignores spoofed client amount
+    const rzpOrderRes = await fetch(`${baseUrl}/api/create-order`, {
+      method: 'POST',
+      headers: { ...httpsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ orderId: localOrder.orderId, amount: 1 })
+    });
+    assert.equal(rzpOrderRes.status, 200);
+    const rzpOrderData = await rzpOrderRes.json();
+    assert.equal(rzpOrderData.order_id, 'order_RzpTest001');
+    assert.equal(rzpOrderData.amount, 1000);
+    assert.equal(rzpOrderData.key_id, keyId);
+    assert.equal(rzpOrderData.localOrderId, localOrder.orderId);
+    assert.equal(createdRzpOrders[0].amount, 1000);
+    assert.equal(createdRzpOrders[0].currency, 'INR');
+
+    // 5. Direct amount create-order creates amount * 100 paise
+    const directRes = await fetch(`${baseUrl}/api/create-order`, {
+      method: 'POST',
+      headers: { ...httpsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: 15 })
+    });
+    assert.equal(directRes.status, 200);
+    const directData = await directRes.json();
+    assert.equal(directData.order_id, 'order_RzpTest002');
+    assert.equal(directData.amount, 1500);
+    assert.equal(directData.key_id, keyId);
+
+    // 6. Tampered HMAC-SHA256 signature must be rejected and leave order unpaid
+    const paymentId = 'pay_RzpUpiTest999';
+    const badVerify = await fetch(`${baseUrl}/api/verify-payment`, {
+      method: 'POST',
+      headers: { ...httpsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        razorpay_order_id: rzpOrderData.order_id,
+        razorpay_payment_id: paymentId,
+        razorpay_signature: '0'.repeat(64)
+      })
+    });
+    assert.equal(badVerify.status, 400);
+    const badJson = await badVerify.json();
+    assert.equal(badJson.verified, false);
+    assert.equal(db.getOrder(localOrder.orderId).status, 'unpaid');
+
+    // 7. Valid HMAC-SHA256 verifies and marks local order paid (even looked up only by razorpay_order_id)
+    const validSig = crypto
+      .createHmac('sha256', keySecret)
+      .update(`${rzpOrderData.order_id}|${paymentId}`)
+      .digest('hex');
+
+    const okVerify1 = await fetch(`${baseUrl}/api/verify-payment`, {
+      method: 'POST',
+      headers: { ...httpsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        razorpay_order_id: rzpOrderData.order_id,
+        razorpay_payment_id: paymentId,
+        razorpay_signature: validSig
+      })
+    });
+    assert.equal(okVerify1.status, 200);
+    const okJson1 = await okVerify1.json();
+    assert.equal(okJson1.verified, true);
+    assert.equal(okJson1.paid, true);
+    assert.equal(okJson1.duplicate, false);
+    assert.equal(okJson1.orderId, localOrder.orderId);
+    assert.equal(okJson1.razorpayPaymentId, paymentId);
+    assert.equal(okJson1.status, 'paid');
+
+    const dbOrder = db.getOrder(localOrder.orderId);
+    assert.equal(dbOrder.status, 'paid');
+    assert.equal(dbOrder.payment_id, paymentId);
+    assert.equal(dbOrder.payment_status, 'PAID_VIA_UPI');
+
+    // 8. Re-submitting verify-payment is idempotent
+    const okVerify2 = await fetch(`${baseUrl}/api/verify-payment`, {
+      method: 'POST',
+      headers: { ...httpsHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        razorpay_order_id: rzpOrderData.order_id,
+        razorpay_payment_id: paymentId,
+        razorpay_signature: validSig,
+        orderId: localOrder.orderId
+      })
+    });
+    assert.equal(okVerify2.status, 200);
+    const okJson2 = await okVerify2.json();
+    assert.equal(okJson2.verified, true);
+    assert.equal(okJson2.paid, true);
+    assert.equal(okJson2.duplicate, true);
+  } finally {
+    server.close();
+    db.close();
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});

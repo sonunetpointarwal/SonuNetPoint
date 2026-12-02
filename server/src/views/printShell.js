@@ -300,6 +300,9 @@ export function renderPrintPageBody({ siteSettings }) {
           </div>
 
           <div class="pay-buttons">
+            <button type="button" id="btn-razorpay-open" class="btn btn-primary btn-full" hidden>
+              💳 Pay via Razorpay UPI / QR
+            </button>
             <a id="btn-upi-intent" href="#" class="btn btn-primary btn-full" hidden>
               📱 UPI App Mein Kholein (Open UPI App)
             </a>
@@ -316,8 +319,29 @@ export function renderPrintPageBody({ siteSettings }) {
             </button>
           </div>
 
-          <p class="waiting-note">⏳ Payment confirm hone ka intezar hai... (Auto-checking every 2s)</p>
+          <p id="waiting-note" class="waiting-note">⏳ Payment confirm hone ka intezar hai... (Auto-checking every 2s)</p>
         </div>
+
+        <article id="payment-receipt" class="receipt-card" hidden aria-live="polite" aria-label="Payment Receipt">
+          <header class="receipt-header">
+            <h3 id="receipt-store-name" class="receipt-store">${escapeHtml(siteSettings.cafeName || 'Sonu Net Point')}</h3>
+            <p id="receipt-store-addr" class="receipt-addr">${escapeHtml(siteSettings.contactAddress || 'Kinjer, Arwal, Bihar')}</p>
+            <span class="receipt-status-badge">PAID VIA UPI</span>
+          </header>
+
+          <dl class="receipt-rows">
+            <div class="receipt-row"><dt>Order ID</dt><dd id="receipt-order-id">-</dd></div>
+            <div class="receipt-row"><dt>Payment ID</dt><dd id="receipt-payment-id">-</dd></div>
+            <div class="receipt-row"><dt>Paid Amount</dt><dd id="receipt-amount">₹0.00</dd></div>
+            <div class="receipt-row"><dt>Date / Time</dt><dd id="receipt-datetime">-</dd></div>
+            <div class="receipt-row"><dt>Print Summary</dt><dd id="receipt-details">-</dd></div>
+          </dl>
+
+          <p class="receipt-foot">Thank you for visiting <span id="receipt-foot-store">${escapeHtml(siteSettings.cafeName || 'Sonu Net Point')}</span></p>
+          <button type="button" id="btn-print-receipt" class="btn btn-secondary btn-sm btn-full no-print">
+            🖨️ Print Receipt Again
+          </button>
+        </article>
 
         <div id="live-status-panel" class="live-status-panel" hidden>
           <ol class="status-timeline" id="status-timeline">

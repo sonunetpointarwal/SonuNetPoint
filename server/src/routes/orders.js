@@ -9,19 +9,36 @@ import {
 } from '../services/pricing.js';
 import { normalizeUploadToPdf } from '../services/pdfService.js';
 import { createPaymentSession, signWebhookBody } from '../services/paymentGateway.js';
+import {
+  createRazorpayOrder,
+  resolveRazorpayCredentials,
+  verifyRazorpaySignature
+} from '../services/razorpayGateway.js';
 
-export function createOrderRoutes({ db, fileStore, config, uploadMiddleware, processWebhookEvent }) {
+export function createOrderRoutes({
+  db,
+  fileStore,
+  config,
+  uploadMiddleware,
+  processWebhookEvent,
+  razorpayClientFactory = null
+}) {
   const router = express.Router();
 
   router.get('/config', (req, res) => {
-    const settings = db.getSettings();
+    const siteSettings = db.getSiteSettings();
     res.json({
-      bwPriceInr: settings.bwPricePaise / 100,
-      colorPriceInr: settings.colorPricePaise / 100,
-      bwPricePaise: settings.bwPricePaise,
-      colorPricePaise: settings.colorPricePaise,
-      cafeName: settings.cafeName,
-      paymentMode: config.paymentMode
+      bwPriceInr: siteSettings.bwPricePaise / 100,
+      colorPriceInr: siteSettings.colorPricePaise / 100,
+      bwPricePaise: siteSettings.bwPricePaise,
+      colorPricePaise: siteSettings.colorPricePaise,
+      cafeName: siteSettings.cafeName,
+      contactAddress: siteSettings.contactAddress,
+      paymentMode: config.paymentMode,
+      razorpayEnabled: Boolean(
+        (config.razorpayKeyId || process.env.RAZORPAY_KEY_ID)
+        && (config.razorpayKeySecret || process.env.RAZORPAY_KEY_SECRET)
+      )
     });
   });
 
@@ -87,6 +104,163 @@ export function createOrderRoutes({ db, fileStore, config, uploadMiddleware, pro
       });
     } catch (err) {
       return res.status(400).json({ error: err.message || 'Failed to create order.' });
+    }
+  });
+
+  router.post('/create-order', async (req, res) => {
+    try {
+      const localOrderId = String(req.body?.orderId || req.body?.localOrderId || '').trim();
+      let order = null;
+      let amountPaise;
+
+      if (localOrderId) {
+        order = db.getOrder(localOrderId);
+        if (!order) {
+          return res.status(404).json({ error: 'Order not found.' });
+        }
+        if (order.status !== 'unpaid') {
+          return res.status(409).json({
+            error: `Order cannot be paid in status '${order.status}'.`,
+            status: order.status
+          });
+        }
+        amountPaise = order.amount_paise;
+      } else {
+        const rawAmount = Number(req.body?.amount);
+        if (!Number.isFinite(rawAmount) || rawAmount <= 0 || rawAmount > 100000) {
+          return res.status(400).json({ error: 'Valid positive amount (INR) is required.' });
+        }
+        amountPaise = Math.round(rawAmount * 100);
+      }
+
+      const receipt = order
+        ? order.id
+        : `RCPT-${Date.now()}-${crypto.randomBytes(3).toString('hex').toUpperCase()}`;
+
+      const { keyId, order: rzpOrder } = await createRazorpayOrder({
+        amountPaise,
+        receipt,
+        notes: order
+          ? {
+              localOrderId: order.id,
+              docType: order.doc_type,
+              copies: String(order.copies),
+              colorMode: order.color_mode
+            }
+          : {},
+        config,
+        razorpayClientFactory
+      });
+
+      if (order) {
+        db.setOrderPaymentInfo(order.id, {
+          gatewayOrderId: rzpOrder.id,
+          paymentId: rzpOrder.id,
+          paymentStatus: 'RAZORPAY_CREATED'
+        });
+      }
+
+      return res.json({
+        order_id: rzpOrder.id,
+        amount: rzpOrder.amount,
+        currency: rzpOrder.currency || 'INR',
+        key_id: keyId,
+        localOrderId: order ? order.id : null
+      });
+    } catch (err) {
+      const msg = err?.error?.description || err?.message || 'Unable to create Razorpay order.';
+      const statusCode = /not configured/i.test(msg) ? 500 : 502;
+      return res.status(statusCode).json({ error: msg });
+    }
+  });
+
+  router.post('/verify-payment', (req, res) => {
+    try {
+      const razorpayOrderId = String(req.body?.razorpay_order_id || '').trim();
+      const razorpayPaymentId = String(req.body?.razorpay_payment_id || '').trim();
+      const razorpaySignature = String(req.body?.razorpay_signature || '').trim();
+      const requestedLocalId = String(req.body?.orderId || req.body?.localOrderId || '').trim();
+
+      if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
+        return res.status(400).json({
+          verified: false,
+          error: 'razorpay_order_id, razorpay_payment_id, and razorpay_signature are required.'
+        });
+      }
+
+      const { keySecret } = resolveRazorpayCredentials(config);
+      const signatureValid = verifyRazorpaySignature({
+        orderId: razorpayOrderId,
+        paymentId: razorpayPaymentId,
+        signature: razorpaySignature,
+        keySecret
+      });
+
+      if (!signatureValid) {
+        return res.status(400).json({
+          verified: false,
+          error: 'Invalid payment signature.'
+        });
+      }
+
+      let order = requestedLocalId ? db.getOrder(requestedLocalId) : null;
+      if (requestedLocalId && !order) {
+        return res.status(404).json({ verified: false, error: 'Order not found.' });
+      }
+      if (!order) {
+        order = db.getOrderByGatewayOrderId(razorpayOrderId);
+      }
+
+      if (order && order.gateway_order_id && order.gateway_order_id !== razorpayOrderId) {
+        return res.status(400).json({
+          verified: false,
+          error: 'Razorpay order ID does not match local order.'
+        });
+      }
+
+      if (order) {
+        const payloadHash = crypto
+          .createHash('sha256')
+          .update(`${razorpayOrderId}|${razorpayPaymentId}`)
+          .digest('hex');
+
+        const outcome = db.markOrderPaidIdempotent({
+          orderId: order.id,
+          deliveryId: `rzp_${razorpayPaymentId}`,
+          event: 'RAZORPAY_VERIFIED',
+          payloadHash,
+          paymentId: razorpayPaymentId,
+          paymentUtr: razorpayOrderId,
+          paymentStatus: 'PAID_VIA_UPI'
+        });
+
+        const updated = outcome.order || order;
+        return res.json({
+          verified: true,
+          paid: ['paid', 'printing', 'printed', 'deleted'].includes(updated.status),
+          duplicate: Boolean(outcome.duplicate),
+          orderId: updated.id,
+          razorpayOrderId,
+          razorpayPaymentId,
+          amountPaise: updated.amount_paise,
+          amount: paiseToRupeesString(updated.amount_paise),
+          status: updated.status,
+          paidAt: updated.paid_at || new Date().toISOString()
+        });
+      }
+
+      return res.json({
+        verified: true,
+        paid: true,
+        duplicate: false,
+        orderId: razorpayOrderId,
+        razorpayOrderId,
+        razorpayPaymentId,
+        paidAt: new Date().toISOString()
+      });
+    } catch (err) {
+      const msg = err?.message || 'Unable to verify payment.';
+      return res.status(500).json({ verified: false, error: msg });
     }
   });
 
@@ -193,6 +367,7 @@ export function createOrderRoutes({ db, fileStore, config, uploadMiddleware, pro
       docType: order.doc_type,
       copies: order.copies,
       colorMode: order.color_mode,
+      paymentId: order.payment_id || null,
       paymentStatus: order.payment_status,
       createdAt: order.created_at,
       paidAt: order.paid_at,
