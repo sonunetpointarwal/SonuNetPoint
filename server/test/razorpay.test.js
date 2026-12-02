@@ -88,6 +88,7 @@ test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /pr
     assert.match(printHtml, /<script src="https:\/\/checkout\.razorpay\.com\/v1\/checkout\.js"><\/script>/);
     assert.match(printHtml, /id="payment-receipt"/);
     assert.match(printHtml, /PAID VIA UPI/);
+    assert.doesNotMatch(printHtml, /id="mock-pay-panel"|id="btn-youpi-checkout"|id="btn-upi-intent"|id="upi-qr-box"/);
 
     // 3. Create print order (1 copy B/W = ₹10.00 = 1000 paise)
     const form = new FormData();

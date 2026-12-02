@@ -34,6 +34,8 @@ export function createOrderRoutes({
       colorPricePaise: siteSettings.colorPricePaise,
       cafeName: siteSettings.cafeName,
       contactAddress: siteSettings.contactAddress,
+      contactPhone: siteSettings.contactPhone,
+      contactEmail: siteSettings.contactEmail,
       paymentMode: config.paymentMode,
       razorpayEnabled: Boolean(
         (config.razorpayKeyId || process.env.RAZORPAY_KEY_ID)

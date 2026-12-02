@@ -291,35 +291,16 @@ export function renderPrintPageBody({ siteSettings }) {
         <div id="payment-panel" class="payment-panel">
           <div class="pay-amount-box">
             <span>Payable Amount</span>
-            <strong id="pay-amount-display">₹5.00</strong>
-          </div>
-
-          <div id="upi-qr-box" class="qr-box">
-            <div id="upi-qr-container" class="qr-svg-wrap" aria-label="UPI Payment QR Code"></div>
-            <p class="qr-hint">GPay, PhonePe, Paytm ya kisi bhi UPI app se scan karein</p>
+            <strong id="pay-amount-display">₹10.00</strong>
           </div>
 
           <div class="pay-buttons">
-            <button type="button" id="btn-razorpay-open" class="btn btn-primary btn-full" hidden>
+            <button type="button" id="btn-razorpay-open" class="btn btn-primary btn-full btn-lg">
               💳 Pay via Razorpay UPI / QR
             </button>
-            <a id="btn-upi-intent" href="#" class="btn btn-primary btn-full" hidden>
-              📱 UPI App Mein Kholein (Open UPI App)
-            </a>
-            <a id="btn-youpi-checkout" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-full" hidden>
-              🔗 Payment Page Kholein (Checkout)
-            </a>
           </div>
 
-          <div id="mock-pay-panel" class="mock-pay-panel" hidden>
-            <p class="mock-badge">🧪 TEST / MOCK PAYMENT MODE</p>
-            <p>Real paise nahi katenge. Testing ke liye neeche click karein:</p>
-            <button type="button" id="btn-mock-pay" class="btn btn-success btn-full">
-              ✅ Simulate UPI Payment Success
-            </button>
-          </div>
-
-          <p id="waiting-note" class="waiting-note">⏳ Payment confirm hone ka intezar hai... (Auto-checking every 2s)</p>
+          <p id="waiting-note" class="waiting-note">💳 Razorpay UPI App / QR Scan window khulega...</p>
         </div>
 
         <article id="payment-receipt" class="receipt-card" hidden aria-live="polite" aria-label="Payment Receipt">

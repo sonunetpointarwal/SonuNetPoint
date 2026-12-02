@@ -1,4 +1,8 @@
 /* Print Tool Styles — Tasker Neo-Brutalist Theme scoped cleanly for /print */
+[hidden] {
+  display: none !important;
+}
+
 .print-portal-wrap {
   display: flex;
   flex-direction: column;
