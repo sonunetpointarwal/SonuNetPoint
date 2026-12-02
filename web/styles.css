@@ -613,6 +613,36 @@
   outline-offset: 2px;
 }
 
+.photo-pill-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+  gap: 0.42rem;
+}
+
+.photo-pill-option {
+  flex: initial;
+}
+
+.photo-pill-option > span {
+  min-block-size: 36px;
+  padding: 0.3rem 0.35rem;
+  border-radius: 10px;
+  font-size: 0.78rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.photo-color-lock-note {
+  margin: 0 0 0.9rem;
+  padding: 0.75rem 0.95rem;
+  border-radius: 14px;
+  border: var(--border);
+  background: #DCFCE7;
+  color: #064E3B;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
 .copies-group {
   display: grid;
   grid-template-columns: repeat(5, 1fr);

@@ -72,6 +72,7 @@ export function getConfig(overrides = {}) {
     adminSessionTtlMs: parseIntPositive(env.ADMIN_SESSION_TTL_HOURS, 12) * 60 * 60 * 1000,
     defaultBwPricePaise: parseRupeesToPaise(env.DEFAULT_BW_PRICE_INR, 10),
     defaultColorPricePaise: parseRupeesToPaise(env.DEFAULT_COLOR_PRICE_INR, 15),
+    defaultPhotoPricePaise: parseRupeesToPaise(env.DEFAULT_PHOTO_PRICE_INR, 60),
     cafeName: (env.CAFE_NAME || 'Sonu Net Point').trim(),
     siteTagline: (env.SITE_TAGLINE || 'Print • Form • Job Vacancy • Printout').trim(),
     contactAddress: (env.CONTACT_ADDRESS || 'Kinjer, Arwal, Bihar').trim(),

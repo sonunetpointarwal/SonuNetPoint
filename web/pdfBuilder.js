@@ -15,6 +15,21 @@ export const CARD_DIMENSIONS_CM = {
 
 export const PASSPORT_CM = { w: 3.5, h: 4.5 };
 
+const PHOTO_GRID_PRESETS = {
+  passport_1: { cols: 1, rows: 1, wCm: 3.5, hCm: 4.5, gapXCm: 0, gapYCm: 0, topYCm: 2.2 },
+  passport_2: { cols: 2, rows: 1, wCm: 3.5, hCm: 4.5, gapXCm: 0.9, gapYCm: 0, topYCm: 2.2 },
+  passport_4: { cols: 4, rows: 1, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0, topYCm: 2.2 },
+  passport_6: { cols: 3, rows: 2, wCm: 3.5, hCm: 4.5, gapXCm: 0.9, gapYCm: 0.9, topYCm: 2.2 },
+  passport_8: { cols: 4, rows: 2, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0.8, topYCm: 2.0 },
+  passport_12: { cols: 4, rows: 3, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0.7, topYCm: 1.8 },
+  passport_16: { cols: 4, rows: 4, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0.6, topYCm: 1.6 },
+  passport_20: { cols: 4, rows: 5, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0.5, topYCm: 1.4 },
+  passport_24: { cols: 4, rows: 6, wCm: 3.3, hCm: 4.2, gapXCm: 0.6, gapYCm: 0.4, topYCm: 1.2 },
+  passport_30: { cols: 5, rows: 6, wCm: 3.2, hCm: 4.0, gapXCm: 0.4, gapYCm: 0.4, topYCm: 1.3 },
+  postcard_1: { cols: 1, rows: 1, wCm: 10.0, hCm: 15.0, gapXCm: 0, gapYCm: 0, topYCm: 2.0 },
+  postcard_2: { cols: 1, rows: 2, wCm: 10.0, hCm: 13.2, gapXCm: 0, gapYCm: 0.8, topYCm: 1.2 }
+};
+
 /**
  * Computes exact placement boxes in top-down A4 points (origin top-left)
  * so both the HTML Canvas A4 preview and pdf-lib output match identically.
@@ -49,32 +64,17 @@ export function computeA4Layout({ docType, sizeMode = 'actual', photoLayout = 'p
       return boxes;
     }
 
-    const pW = PASSPORT_CM.w * CM_TO_PT;
-    const pH = PASSPORT_CM.h * CM_TO_PT;
-
-    if (photoLayout === 'passport_1') {
-      boxes.push({
-        side: 'front',
-        x: (A4_WIDTH_PT - pW) / 2,
-        y: 3.0 * CM_TO_PT,
-        w: pW,
-        h: pH,
-        fit: 'cover'
-      });
-      return boxes;
-    }
-
-    // 6 Passport photos: 3 columns x 2 rows near top
-    const cols = 3;
-    const rows = 2;
-    const gapX = 1.0 * CM_TO_PT;
-    const gapY = 1.0 * CM_TO_PT;
-    const totalW = cols * pW + (cols - 1) * gapX;
+    const preset = PHOTO_GRID_PRESETS[photoLayout] || PHOTO_GRID_PRESETS.passport_6;
+    const pW = preset.wCm * CM_TO_PT;
+    const pH = preset.hCm * CM_TO_PT;
+    const gapX = preset.gapXCm * CM_TO_PT;
+    const gapY = preset.gapYCm * CM_TO_PT;
+    const totalW = preset.cols * pW + (preset.cols - 1) * gapX;
     const startX = (A4_WIDTH_PT - totalW) / 2;
-    const startY = 2.5 * CM_TO_PT;
+    const startY = preset.topYCm * CM_TO_PT;
 
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < preset.rows; r++) {
+      for (let c = 0; c < preset.cols; c++) {
         boxes.push({
           side: 'front',
           x: startX + c * (pW + gapX),
@@ -160,7 +160,7 @@ export function renderA4Preview(previewCanvas, sides, options, targetWidth = 630
   });
 
   ctx.save();
-  if (options.colorMode === 'bw') {
+  if (options.docType !== 'photo' && options.colorMode === 'bw') {
     ctx.filter = 'grayscale(100%) contrast(1.05)';
   }
 
@@ -227,6 +227,31 @@ function canvasToJpegBytes(canvas, grayscale = false, quality = 0.92) {
   });
 }
 
+function cropCanvasToCoverAspect(canvas, targetAspect) {
+  const srcW = canvas.width;
+  const srcH = canvas.height;
+  const srcAspect = srcW / srcH;
+  if (!Number.isFinite(targetAspect) || targetAspect <= 0 || Math.abs(srcAspect - targetAspect) < 0.01) {
+    return canvas;
+  }
+  const out = document.createElement('canvas');
+  let sx = 0;
+  let sy = 0;
+  let sw = srcW;
+  let sh = srcH;
+  if (srcAspect > targetAspect) {
+    sw = Math.round(srcH * targetAspect);
+    sx = Math.round((srcW - sw) / 2);
+  } else {
+    sh = Math.round(srcW / targetAspect);
+    sy = Math.round((srcH - sh) / 2);
+  }
+  out.width = Math.max(1, sw);
+  out.height = Math.max(1, sh);
+  out.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, out.width, out.height);
+  return out;
+}
+
 /**
  * Generates an exact white-background A4 PDF Blob using pdf-lib.
  */
@@ -248,21 +273,24 @@ export async function buildA4PdfBlob(sides, options) {
     color: rgb(1, 1, 1)
   });
 
-  const isBw = options.colorMode === 'bw';
-  const embedded = {};
-  if (sides.front) {
-    embedded.front = await pdfDoc.embedJpg(await canvasToJpegBytes(sides.front, isBw));
-  }
-  if (sides.back) {
-    embedded.back = await pdfDoc.embedJpg(await canvasToJpegBytes(sides.back, isBw));
-  }
-
   const boxes = computeA4Layout({
     docType: options.docType,
     sizeMode: options.sizeMode,
     photoLayout: options.photoLayout,
     hasBack: Boolean(sides.back)
   });
+
+  const isBw = options.docType !== 'photo' && options.colorMode === 'bw';
+  const embedded = {};
+  if (sides.front) {
+    const frontCanvas = options.docType === 'photo' && boxes[0]?.fit === 'cover'
+      ? cropCanvasToCoverAspect(sides.front, boxes[0].w / boxes[0].h)
+      : sides.front;
+    embedded.front = await pdfDoc.embedJpg(await canvasToJpegBytes(frontCanvas, isBw));
+  }
+  if (sides.back) {
+    embedded.back = await pdfDoc.embedJpg(await canvasToJpegBytes(sides.back, isBw));
+  }
 
   for (const box of boxes) {
     const img = embedded[box.side];

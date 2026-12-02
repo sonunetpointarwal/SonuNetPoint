@@ -48,6 +48,15 @@ export function renderPrintPageBody({ siteSettings }) {
             </label>
 
             <label class="doc-option">
+              <input type="radio" name="docType" value="single_page" class="visually-hidden">
+              <span class="doc-card">
+                <span class="doc-icon" aria-hidden="true">📄</span>
+                <span class="doc-title">PDF &amp; Single Image Page</span>
+                <span class="doc-desc">PDF file ya 1 Page Photo / Image</span>
+              </span>
+            </label>
+
+            <label class="doc-option">
               <input type="radio" name="docType" value="pan" class="visually-hidden">
               <span class="doc-card">
                 <span class="doc-icon" aria-hidden="true">💳</span>
@@ -75,20 +84,11 @@ export function renderPrintPageBody({ siteSettings }) {
             </label>
 
             <label class="doc-option">
-              <input type="radio" name="docType" value="single_page" class="visually-hidden">
-              <span class="doc-card">
-                <span class="doc-icon" aria-hidden="true">📄</span>
-                <span class="doc-title">Single Page Doc</span>
-                <span class="doc-desc">1 Page Photo ya PDF file</span>
-              </span>
-            </label>
-
-            <label class="doc-option">
               <input type="radio" name="docType" value="photo" class="visually-hidden">
               <span class="doc-card">
                 <span class="doc-icon" aria-hidden="true">🤳</span>
                 <span class="doc-title">Photo Print</span>
-                <span class="doc-desc">Passport Size ya Full Page</span>
+                <span class="doc-desc">1 / 6 / 12 / 30 Pics • Colour ₹60</span>
               </span>
             </label>
           </div>
@@ -224,19 +224,59 @@ export function renderPrintPageBody({ siteSettings }) {
         </fieldset>
 
         <fieldset id="photo-layout-fieldset" class="option-fieldset" hidden>
-          <legend>Photo Layout on A4</legend>
-          <div class="pill-group">
-            <label class="pill-option">
-              <input type="radio" name="photoLayout" value="passport_6" checked class="visually-hidden">
-              <span>6 Passport Photos (3.5×4.5 cm)</span>
-            </label>
-            <label class="pill-option">
+          <legend>Photo Count &amp; Size (1-Click Set on A4)</legend>
+          <div class="photo-pill-grid">
+            <label class="pill-option photo-pill-option">
               <input type="radio" name="photoLayout" value="passport_1" class="visually-hidden">
-              <span>1 Passport Photo</span>
+              <span>1 Pic</span>
             </label>
-            <label class="pill-option">
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="passport_2" class="visually-hidden">
+              <span>2 Pics</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="passport_4" class="visually-hidden">
+              <span>4 Pics</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="passport_6" checked class="visually-hidden">
+              <span>6 Pics</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="passport_8" class="visually-hidden">
+              <span>8 Pics</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="passport_12" class="visually-hidden">
+              <span>12 Pics</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="passport_16" class="visually-hidden">
+              <span>16 Pics</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="passport_20" class="visually-hidden">
+              <span>20 Pics</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="passport_24" class="visually-hidden">
+              <span>24 Pics</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="passport_30" class="visually-hidden">
+              <span>30 Pics</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="postcard_1" class="visually-hidden">
+              <span>4×6" (1)</span>
+            </label>
+            <label class="pill-option photo-pill-option">
+              <input type="radio" name="photoLayout" value="postcard_2" class="visually-hidden">
+              <span>4×6" (2)</span>
+            </label>
+            <label class="pill-option photo-pill-option">
               <input type="radio" name="photoLayout" value="full_a4" class="visually-hidden">
-              <span>Full A4 Photo</span>
+              <span>Full A4</span>
             </label>
           </div>
         </fieldset>
@@ -252,7 +292,7 @@ export function renderPrintPageBody({ siteSettings }) {
           </div>
         </fieldset>
 
-        <fieldset class="option-fieldset">
+        <fieldset id="color-mode-fieldset" class="option-fieldset">
           <legend>Print Type (B/W ya Colour)</legend>
           <div class="pill-group">
             <label class="pill-option">
@@ -265,6 +305,10 @@ export function renderPrintPageBody({ siteSettings }) {
             </label>
           </div>
         </fieldset>
+
+        <div id="photo-color-lock-note" class="photo-color-lock-note" hidden>
+          🌈 <strong>Photo Print (Fixed):</strong> Hamesha full <strong>Colour</strong> mein print hoga (<strong><span id="rate-photo-label">₹60</span> / sheet</strong>)
+        </div>
 
         <div class="price-summary" aria-live="polite">
           <div>

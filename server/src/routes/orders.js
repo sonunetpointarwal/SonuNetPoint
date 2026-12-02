@@ -30,8 +30,10 @@ export function createOrderRoutes({
     res.json({
       bwPriceInr: siteSettings.bwPricePaise / 100,
       colorPriceInr: siteSettings.colorPricePaise / 100,
+      photoPriceInr: siteSettings.photoPricePaise / 100,
       bwPricePaise: siteSettings.bwPricePaise,
       colorPricePaise: siteSettings.colorPricePaise,
+      photoPricePaise: siteSettings.photoPricePaise,
       cafeName: siteSettings.cafeName,
       contactAddress: siteSettings.contactAddress,
       contactPhone: siteSettings.contactPhone,
@@ -52,27 +54,32 @@ export function createOrderRoutes({
 
       const docType = String(req.body.docType || 'aadhaar').trim();
       const copies = Number.parseInt(req.body.copies || '1', 10);
-      const colorMode = String(req.body.colorMode || 'bw').trim();
+      const rawColorMode = String(req.body.colorMode || 'bw').trim();
       const sizeMode = String(req.body.sizeMode || 'actual').trim();
 
       if (!VALID_DOC_TYPES.has(docType)) {
         return res.status(400).json({ error: 'Invalid document type.' });
       }
-      if (!VALID_COLOR_MODES.has(colorMode)) {
+      if (!VALID_COLOR_MODES.has(rawColorMode)) {
         return res.status(400).json({ error: 'Invalid color mode.' });
       }
       if (!VALID_SIZE_MODES.has(sizeMode)) {
         return res.status(400).json({ error: 'Invalid size mode.' });
       }
 
+      // Photo Print ALWAYS prints in full Colour
+      const colorMode = docType === 'photo' ? 'color' : rawColorMode;
+
       const { pdfBuffer, pageCount } = await normalizeUploadToPdf(req.file.buffer);
       const settings = db.getSettings();
       const amountPaise = calculateOrderAmountPaise({
+        docType,
         copies,
         pages: pageCount,
         colorMode,
         bwPricePaise: settings.bwPricePaise,
-        colorPricePaise: settings.colorPricePaise
+        colorPricePaise: settings.colorPricePaise,
+        photoPricePaise: settings.photoPricePaise
       });
 
       const filePath = await fileStore.savePdfBuffer(pdfBuffer);

@@ -13,7 +13,7 @@ const DOC_LABELS = {
   pan: 'PAN Card',
   dl: 'Driving Licence',
   voter_id: 'Voter ID',
-  single_page: 'Single Page Document',
+  single_page: 'PDF & Single Image Page',
   photo: 'Photo Print'
 };
 
@@ -36,6 +36,7 @@ const state = {
   pricing: {
     bwPriceInr: 10,
     colorPriceInr: 15,
+    photoPriceInr: 60,
     cafeName: 'Sonu Net Point',
     contactAddress: 'Kinjer, Arwal, Bihar',
     contactPhone: '9801854128',
@@ -98,8 +99,11 @@ const el = {
   pdfDirectMeta: document.getElementById('pdf-direct-meta'),
   cardSizeFieldset: document.getElementById('card-size-fieldset'),
   photoLayoutFieldset: document.getElementById('photo-layout-fieldset'),
+  colorModeFieldset: document.getElementById('color-mode-fieldset'),
+  photoColorLockNote: document.getElementById('photo-color-lock-note'),
   rateBwLabel: document.getElementById('rate-bw-label'),
   rateColorLabel: document.getElementById('rate-color-label'),
+  ratePhotoLabel: document.getElementById('rate-photo-label'),
   priceBreakdown: document.getElementById('price-breakdown'),
   priceTotal: document.getElementById('price-total'),
   uploadError: document.getElementById('upload-error'),
@@ -277,12 +281,19 @@ function renderCroppedSidePreview() {
 }
 
 function updatePriceUi() {
-  const rate = state.colorMode === 'color' ? state.pricing.colorPriceInr : state.pricing.bwPriceInr;
+  const isPhoto = state.docType === 'photo';
+  const effectiveColor = isPhoto ? 'color' : state.colorMode;
+  const rate = isPhoto
+    ? state.pricing.photoPriceInr
+    : (effectiveColor === 'color' ? state.pricing.colorPriceInr : state.pricing.bwPriceInr);
   const pages = state.directPdfFile ? state.directPdfPages : 1;
   const total = rate * state.copies * pages;
   el.rateBwLabel.textContent = `₹${state.pricing.bwPriceInr}`;
   el.rateColorLabel.textContent = `₹${state.pricing.colorPriceInr}`;
-  const modeLabel = state.colorMode === 'color' ? 'Colour' : 'B/W';
+  if (el.ratePhotoLabel) {
+    el.ratePhotoLabel.textContent = `₹${state.pricing.photoPriceInr}`;
+  }
+  const modeLabel = isPhoto ? 'Colour Photo' : (effectiveColor === 'color' ? 'Colour' : 'B/W');
   const copyWord = state.copies === 1 ? 'copy' : 'copies';
   const pageText = pages > 1 ? `${pages} pages × ` : '';
   el.priceBreakdown.textContent = `${pageText}${state.copies} ${copyWord} × ₹${rate} (${modeLabel})`;
@@ -293,10 +304,18 @@ function updatePriceUi() {
 function openStep3() {
   goToStep(3);
   const isCard = ['aadhaar', 'pan', 'dl', 'voter_id'].includes(state.docType);
+  const isPhoto = state.docType === 'photo';
   const isPdf = Boolean(state.directPdfFile);
 
+  if (isPhoto) {
+    state.colorMode = 'color';
+  }
+  const effectiveColor = isPhoto ? 'color' : state.colorMode;
+
   el.cardSizeFieldset.hidden = !isCard || isPdf;
-  el.photoLayoutFieldset.hidden = state.docType !== 'photo' || isPdf;
+  el.photoLayoutFieldset.hidden = !isPhoto || isPdf;
+  if (el.colorModeFieldset) el.colorModeFieldset.hidden = isPhoto;
+  if (el.photoColorLockNote) el.photoColorLockNote.hidden = !isPhoto;
   el.a4Sheet.hidden = isPdf;
   el.pdfDirectCard.hidden = !isPdf;
 
@@ -308,7 +327,7 @@ function openStep3() {
       docType: state.docType,
       sizeMode: state.sizeMode,
       photoLayout: state.photoLayout,
-      colorMode: state.colorMode
+      colorMode: effectiveColor
     });
   }
   updatePriceUi();
@@ -322,6 +341,7 @@ async function fetchConfig() {
       state.pricing = {
         bwPriceInr: Number(cfg.bwPriceInr) || 10,
         colorPriceInr: Number(cfg.colorPriceInr) || 15,
+        photoPriceInr: Number(cfg.photoPriceInr) || 60,
         cafeName: cfg.cafeName || 'Sonu Net Point',
         contactAddress: cfg.contactAddress || 'Kinjer, Arwal, Bihar',
         contactPhone: cfg.contactPhone || '9801854128',
@@ -377,7 +397,7 @@ async function unlockPrintableDocument() {
         docType: state.docType,
         sizeMode: state.sizeMode,
         photoLayout: state.photoLayout,
-        colorMode: state.colorMode
+        colorMode: state.docType === 'photo' ? 'color' : state.colorMode
       },
       1654
     );
@@ -609,6 +629,14 @@ document.querySelectorAll('input[name="docType"]').forEach((radio) => {
   radio.addEventListener('change', (e) => {
     state.docType = e.target.value;
     el.panOption.hidden = state.docType !== 'pan';
+    if (state.docType === 'photo') {
+      state.colorMode = 'color';
+      const colorRadio = document.querySelector('input[name="colorMode"][value="color"]');
+      if (colorRadio) colorRadio.checked = true;
+    } else {
+      const checkedColor = document.querySelector('input[name="colorMode"]:checked');
+      state.colorMode = checkedColor ? checkedColor.value : 'bw';
+    }
   });
 });
 
@@ -752,6 +780,7 @@ el.btnPayPrint.addEventListener('click', async () => {
   el.btnPayPrint.textContent = 'PDF ban raha hai / Uploading...';
 
   try {
+    const effectiveColor = state.docType === 'photo' ? 'color' : state.colorMode;
     let uploadBlob;
     let filename;
     if (state.directPdfFile) {
@@ -762,7 +791,7 @@ el.btnPayPrint.addEventListener('click', async () => {
         docType: state.docType,
         sizeMode: state.sizeMode,
         photoLayout: state.photoLayout,
-        colorMode: state.colorMode
+        colorMode: effectiveColor
       });
       filename = 'print-a4.pdf';
     }
@@ -771,7 +800,7 @@ el.btnPayPrint.addEventListener('click', async () => {
     formData.append('file', uploadBlob, filename);
     formData.append('docType', state.docType);
     formData.append('copies', String(state.copies));
-    formData.append('colorMode', state.colorMode);
+    formData.append('colorMode', effectiveColor);
     formData.append('sizeMode', state.sizeMode);
 
     const orderRes = await fetch('/api/orders', { method: 'POST', body: formData });

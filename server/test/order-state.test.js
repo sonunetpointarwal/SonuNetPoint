@@ -48,6 +48,7 @@ test('Order state machine enforces valid transitions and rejects invalid ones', 
 test('Pricing calculator computes exact paise for copies, pages, and color modes', () => {
   assert.equal(calculateOrderAmountPaise({ copies: 2, pages: 1, colorMode: 'bw', bwPricePaise: 500, colorPricePaise: 1500 }), 1000);
   assert.equal(calculateOrderAmountPaise({ copies: 3, pages: 2, colorMode: 'color', bwPricePaise: 500, colorPricePaise: 1500 }), 9000);
+  assert.equal(calculateOrderAmountPaise({ docType: 'photo', copies: 1, pages: 1, colorMode: 'bw', bwPricePaise: 1000, colorPricePaise: 1500, photoPricePaise: 6000 }), 6000);
   assert.throws(() => calculateOrderAmountPaise({ copies: 6, pages: 1, colorMode: 'bw', bwPricePaise: 500, colorPricePaise: 1500 }));
 });
 
