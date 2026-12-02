@@ -46,6 +46,10 @@ test('Public portal empty-state UI, hidden admin isolation, CMS workflow, XSS sa
     assert.equal(homeRes.status, 200);
     const homeHtml = await homeRes.text();
     assert.ok(homeHtml.includes('Sonu Net Point'));
+    assert.ok(homeHtml.includes('sonunetpoint'));
+    assert.ok(homeHtml.includes('LocalBusiness'));
+    assert.ok(homeHtml.includes('FAQPage'));
+    assert.ok(homeHtml.includes('index, follow'));
     assert.ok(homeHtml.includes('Abhi koi update nahi'));
     assert.ok(homeHtml.includes('/print'));
     assert.equal(homeHtml.includes(config.adminPath), false, 'Public HTML must NEVER leak secret admin path');

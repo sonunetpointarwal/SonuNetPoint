@@ -296,9 +296,13 @@ export function renderFooter({ siteSettings, footerCategories = [] }) {
 export function renderDocument({
   title,
   description,
+  keywords = '',
   canonicalUrl,
   ogType = 'website',
   ogImage = '',
+  defaultOgImage = '',
+  robots = 'index, follow',
+  googleSiteVerification = '',
   schemaJsonLd = [],
   siteSettings,
   navCategories = [],
@@ -310,8 +314,10 @@ export function renderDocument({
   extraFooterScripts = ''
 }) {
   const adsEnabled = showAds && hasAnyEnabledAd(siteSettings);
-  const fullTitle = title ? `${title} | ${siteSettings.cafeName}` : `${siteSettings.cafeName} — ${siteSettings.siteTagline}`;
-  const desc = description || `${siteSettings.cafeName} (${siteSettings.contactAddress}) — ${siteSettings.siteTagline}`;
+  const fullTitle = title ? `${title} | ${siteSettings.cafeName}` : `${siteSettings.cafeName} (sonunetpoint) — ${siteSettings.siteTagline}`;
+  const desc = description || `${siteSettings.cafeName} (sonunetpoint), ${siteSettings.contactAddress} — ${siteSettings.siteTagline}`;
+  const metaKeywords = keywords || `sonunetpoint, ${siteSettings.cafeName}, ${siteSettings.contactAddress}, sarkari job, admit card, result, online form, document print`;
+  const effectiveOgImage = ogImage || defaultOgImage;
   const schemasHtml = schemaJsonLd
     .filter(Boolean)
     .map((s) => `<script type="application/ld+json">${safeJsonLdString(s)}</script>`)
@@ -324,13 +330,20 @@ export function renderDocument({
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${escapeHtml(fullTitle)}</title>
   <meta name="description" content="${escapeHtml(desc)}">
+  <meta name="keywords" content="${escapeHtml(metaKeywords)}">
+  <meta name="robots" content="${escapeHtml(robots)}">
+  ${googleSiteVerification ? `<meta name="google-site-verification" content="${escapeHtml(googleSiteVerification)}">` : ''}
   ${canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">` : ''}
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/web/assets/logo.png">
+  <meta property="og:site_name" content="${escapeHtml(siteSettings.cafeName)} (sonunetpoint)">
+  <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="${escapeHtml(fullTitle)}">
   <meta property="og:description" content="${escapeHtml(desc)}">
   <meta property="og:type" content="${escapeHtml(ogType)}">
   ${canonicalUrl ? `<meta property="og:url" content="${escapeHtml(canonicalUrl)}">` : ''}
-  ${ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}">` : ''}
-  <meta name="twitter:card" content="${ogImage ? 'summary_large_image' : 'summary'}">
+  ${effectiveOgImage ? `<meta property="og:image" content="${escapeHtml(effectiveOgImage)}">` : ''}
+  <meta name="twitter:card" content="${effectiveOgImage ? 'summary_large_image' : 'summary'}">
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

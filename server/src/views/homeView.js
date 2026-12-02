@@ -192,8 +192,8 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
   <section id="portal-info" class="page-shell portal-info-section" aria-labelledby="info-heading">
     <div class="info-card">
       <div class="info-col">
-        <h2 id="info-heading">About ${escapeHtml(siteSettings.cafeName)}</h2>
-        <p><strong>${escapeHtml(siteSettings.cafeName)}</strong> (${escapeHtml(siteSettings.contactAddress)}) par aap naye Sarkari Vacancy forms, Admit Cards, Board/University Results, Answer Keys, aur Scholarships ki sahi jankari pa sakte hain — saath hi bina line mein lage phone se document scan karke turant printout nikaal sakte hain.</p>
+        <h2 id="info-heading">About ${escapeHtml(siteSettings.cafeName)} (sonunetpoint)</h2>
+        <p><strong>${escapeHtml(siteSettings.cafeName)} (sonunetpoint)</strong> — ${escapeHtml(siteSettings.contactAddress)} par aap naye Sarkari Vacancy forms, Admit Cards, Board/University Results, Answer Keys, aur Scholarships ki sahi jankari pa sakte hain — saath hi bina line mein lage phone se document scan karke turant printout nikaal sakte hain.</p>
         <div class="info-badges">
           <span class="pill-chip chip-cream">Online Form Fill-Up</span>
           <span class="pill-chip chip-cream">Aadhaar / PAN Lamination</span>

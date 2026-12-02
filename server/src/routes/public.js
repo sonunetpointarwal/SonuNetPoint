@@ -101,21 +101,75 @@ ${urls.map((u) => `  <url>
       tilesCategories: allCats
     });
 
+    const logoUrl = `${config.publicUrl}/web/assets/logo.png`;
     const html = renderDocument({
-      title: '',
-      description: `${siteSettings.cafeName} (${siteSettings.contactAddress}) — ${siteSettings.siteTagline}. Latest jobs, admit cards, results, forms & instant QR printout.`,
+      title: 'sonunetpoint — Sarkari Job, Result, Admit Card & Online Print',
+      description: `${siteSettings.cafeName} (sonunetpoint), ${siteSettings.contactAddress} — ${siteSettings.siteTagline}. Latest sarkari jobs, admit cards, results, online forms & instant self-service document print.`,
+      keywords: `sonunetpoint, sonu net point, sonu net point kinjer, sonu net point arwal, ${siteSettings.contactAddress}, cyber cafe arwal, sarkari vacancy, admit card, result, online print`,
       canonicalUrl: `${config.publicUrl}/`,
+      defaultOgImage: logoUrl,
+      googleSiteVerification: config.googleSiteVerification,
       schemaJsonLd: [
         {
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: siteSettings.cafeName,
+          alternateName: ['sonunetpoint', 'SonuNetPoint', 'Sonu Net Point Kinjer', 'Sonu Net Point Arwal'],
           url: `${config.publicUrl}/`,
           potentialAction: {
             '@type': 'SearchAction',
             target: `${config.publicUrl}/search?q={search_term_string}`,
             'query-input': 'required name=search_term_string'
           }
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'LocalBusiness',
+          name: siteSettings.cafeName,
+          alternateName: 'sonunetpoint',
+          url: `${config.publicUrl}/`,
+          image: logoUrl,
+          telephone: siteSettings.contactPhone ? `+91${String(siteSettings.contactPhone).replace(/\D/g, '').slice(-10)}` : undefined,
+          email: siteSettings.contactEmail || undefined,
+          priceRange: '₹10 - ₹120',
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: 'Kinjer',
+            addressLocality: 'Arwal',
+            addressRegion: 'Bihar',
+            addressCountry: 'IN'
+          },
+          geo: {
+            '@type': 'GeoCoordinates',
+            latitude: 25.2173215,
+            longitude: 84.8373856
+          },
+          sameAs: [
+            'https://www.youtube.com/channel/UC6dlHHOX3yoROZIhzdH6uVA',
+            'https://www.facebook.com/profile.php?id=61596862773651'
+          ]
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Mobile se self-service printout kaise nikaalein?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Print Service button par click karein, document scan ya upload karein, layout dekh kar UPI se payment karein. Counter printer par printout apne aap nikal jayega.'
+              }
+            },
+            {
+              '@type': 'Question',
+              name: 'Kya print hone ke baad mera document save rehta hai?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Nahi. Print complete hote hi PDF aur uploaded photos server aur local PC se permanently delete ho jati hain.'
+              }
+            }
+          ]
         }
       ],
       siteSettings,

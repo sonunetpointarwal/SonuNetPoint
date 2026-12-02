@@ -82,6 +82,7 @@ export function getConfig(overrides = {}) {
     contactPhone: (env.CONTACT_PHONE || '9801854128').trim(),
     contactWhatsapp: (env.CONTACT_WHATSAPP || '9801854128').trim(),
     contactEmail: (env.CONTACT_EMAIL || 'sonunetpointarwal@gmail.com').trim(),
+    googleSiteVerification: (env.GOOGLE_SITE_VERIFICATION || '').trim(),
     paymentMode: (env.PAYMENT_MODE || '').trim().toLowerCase() || ((env.RAZORPAY_KEY_ID && env.RAZORPAY_KEY_SECRET) ? 'razorpay' : 'mock'),
     razorpayKeyId: (env.RAZORPAY_KEY_ID || '').trim(),
     razorpayKeySecret: (env.RAZORPAY_KEY_SECRET || '').trim(),
