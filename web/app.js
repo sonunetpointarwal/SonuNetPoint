@@ -54,8 +54,8 @@ const state = {
   orderId: null,
   orderMeta: null,
   razorpayOrder: null,
-  paidBlobUrl: null,
   pollTimer: null,
+  finalStageTimer: null,
   webcamStream: null
 };
 
@@ -130,12 +130,10 @@ const el = {
   payAmountDisplay: document.getElementById('pay-amount-display'),
   btnRazorpayOpen: document.getElementById('btn-razorpay-open'),
   waitingNote: document.getElementById('waiting-note'),
-  printableDocPanel: document.getElementById('printable-doc-panel'),
-  printableDocPages: document.getElementById('printable-doc-pages'),
-  btnPrintDocument: document.getElementById('btn-print-document'),
   liveStatusPanel: document.getElementById('live-status-panel'),
   statusTimelineItems: Array.from(document.querySelectorAll('#status-timeline li')),
   terminalMessage: document.getElementById('terminal-message'),
+  btnRetryPrint: document.getElementById('btn-retry-print'),
   btnNewPrint: document.getElementById('btn-new-print'),
   cameraDialog: document.getElementById('camera-dialog'),
   webcamVideo: document.getElementById('webcam-video'),
@@ -398,101 +396,40 @@ async function fetchConfig() {
   }
 }
 
-function clearUnlockedDocument() {
-  if (state.paidBlobUrl) {
-    URL.revokeObjectURL(state.paidBlobUrl);
-    state.paidBlobUrl = null;
+function wipeLocalDocumentMemory() {
+  state.rawCanvases = { front: null, back: null };
+  state.corners = { front: null, back: null };
+  state.croppedBase = { front: null, back: null };
+  state.confirmedSides = { front: null, back: null };
+  state.directPdfFile = null;
+  state.directPdfPages = 1;
+  if (el.croppedPreviewImg) {
+    el.croppedPreviewImg.src = '';
   }
-  el.printableDocPages.innerHTML = '';
-  el.printableDocPanel.hidden = true;
 }
 
-async function unlockPrintableDocument() {
-  clearUnlockedDocument();
-
-  if (state.directPdfFile) {
-    const blobUrl = URL.createObjectURL(state.directPdfFile);
-    state.paidBlobUrl = blobUrl;
-    const frame = document.createElement('iframe');
-    frame.id = 'printable-pdf-frame';
-    frame.className = 'printable-pdf-frame';
-    frame.title = 'Printable PDF Document';
-    const loadPromise = new Promise((resolve) => {
-      frame.addEventListener('load', () => resolve(), { once: true });
-    });
-    frame.src = blobUrl;
-    el.printableDocPages.appendChild(frame);
-    el.printableDocPanel.hidden = false;
-    await Promise.race([loadPromise, new Promise((r) => setTimeout(r, 1200))]);
-    return { kind: 'pdf', frame, blobUrl };
-  }
-
-  if (state.confirmedSides.front) {
-    const paper = getPaperSpec(state.docType, state.photoLayout);
-    const is4R = paper.key === '4R';
-    const printCanvas = document.createElement('canvas');
-    renderA4Preview(
-      printCanvas,
-      state.confirmedSides,
-      {
-        docType: state.docType,
-        sizeMode: state.sizeMode,
-        photoLayout: state.photoLayout,
-        colorMode: state.docType === 'photo' ? 'color' : state.colorMode
-      },
-      is4R ? 1200 : 1654
-    );
-
-    let styleEl = document.getElementById('dynamic-print-page-style');
-    if (!styleEl) {
-      styleEl = document.createElement('style');
-      styleEl.id = 'dynamic-print-page-style';
-      document.head.appendChild(styleEl);
-    }
-    styleEl.textContent = is4R
-      ? '@media print { @page { size: 102mm 152mm; margin: 0; } }'
-      : '@media print { @page { size: A4 portrait; margin: 0; } }';
-
-    const dataUrl = printCanvas.toDataURL('image/png');
-    const copyCount = Math.max(1, Math.min(50, Number(state.copies) || 1));
-    const imgs = [];
-    for (let i = 0; i < copyCount; i++) {
-      const img = document.createElement('img');
-      img.className = is4R ? 'printable-4r-page' : 'printable-a4-page';
-      img.src = dataUrl;
-      img.alt = `Printable ${paper.key} Document Page ${i + 1}`;
-      el.printableDocPages.appendChild(img);
-      imgs.push(img);
-    }
-    el.printableDocPanel.hidden = false;
-    await Promise.all(
-      imgs.map((img) => (typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve()))
-    );
-    void el.printableDocPages.offsetHeight;
-    return { kind: is4R ? '4r' : 'a4', imgs };
-  }
-
-  return { kind: 'none' };
+function clearOrderUrlParam() {
+  try {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete('orderId');
+    window.history.replaceState({}, '', cleanUrl.toString());
+  } catch {}
 }
 
-function triggerOriginalDocumentPrint(docHandle) {
-  if (docHandle && docHandle.kind === 'pdf' && docHandle.frame) {
-    try {
-      if (docHandle.frame.contentWindow && typeof docHandle.frame.contentWindow.print === 'function') {
-        docHandle.frame.contentWindow.focus();
-        docHandle.frame.contentWindow.print();
-        return;
-      }
-    } catch {}
-    if (docHandle.blobUrl) {
-      window.open(docHandle.blobUrl, '_blank', 'noopener,noreferrer');
-    }
-    return;
+function resetWizardToStep1() {
+  if (state.finalStageTimer) {
+    clearTimeout(state.finalStageTimer);
+    state.finalStageTimer = null;
   }
-
-  if (typeof window.print === 'function') {
-    window.print();
-  }
+  stopStatusPolling();
+  wipeLocalDocumentMemory();
+  state.orderId = null;
+  state.orderMeta = null;
+  state.razorpayOrder = null;
+  state.copies = 1;
+  syncCopiesUi();
+  clearOrderUrlParam();
+  goToStep(1);
 }
 
 async function openRazorpayCheckout(orderData) {
@@ -575,11 +512,10 @@ async function openRazorpayCheckout(orderData) {
           throw new Error(verifyData.error || 'Payment verify karne mein error');
         }
 
-        const docHandle = await unlockPrintableDocument();
+        wipeLocalDocumentMemory();
         updateTimelineUI({ status: verifyData.status || 'paid' });
         startStatusPolling(orderData.orderId);
-        announce('UPI payment verified. Printing your A4 document.');
-        triggerOriginalDocumentPrint(docHandle);
+        announce('Payment successful. Print job sent to counter printer.');
       } catch (err) {
         if (el.waitingNote) {
           el.waitingNote.textContent = `⚠️ ${err.message || 'Payment verification failed.'}`;
@@ -609,6 +545,20 @@ async function openRazorpayCheckout(orderData) {
   rzp.open();
 }
 
+function applyTimelineStageIndex(activeIdx, allDone = false) {
+  const order = ['paid', 'printing', 'printed', 'deleted'];
+  el.statusTimelineItems.forEach((li) => {
+    const idx = order.indexOf(li.dataset.state);
+    li.classList.remove('active', 'done');
+    if (activeIdx < 0) return;
+    if (allDone || idx < activeIdx) {
+      li.classList.add('done');
+    } else if (idx === activeIdx) {
+      li.classList.add('active');
+    }
+  });
+}
+
 function updateTimelineUI(statusPayload) {
   const status = statusPayload.status;
   const isTerminalDeleted = status === 'deleted' && Boolean(statusPayload.printedAt);
@@ -623,36 +573,56 @@ function updateTimelineUI(statusPayload) {
   el.paymentPanel.hidden = true;
   el.liveStatusPanel.hidden = false;
 
-  const order = ['paid', 'printing', 'printed', 'deleted'];
-  const currentIdx = isTerminalDeleted ? 3 : order.indexOf(status);
-
-  el.statusTimelineItems.forEach((li) => {
-    const idx = order.indexOf(li.dataset.state);
-    li.classList.remove('active', 'done');
-    if (isFailed) return;
-    if (idx < currentIdx || isTerminalDeleted) {
-      li.classList.add('done');
-    } else if (idx === currentIdx) {
-      li.classList.add('active');
-    }
-  });
-
   if (isTerminalDeleted) {
-    el.terminalMessage.hidden = false;
-    el.terminalMessage.className = 'terminal-banner success';
-    el.terminalMessage.textContent = '✅ Print ho gaya! Aapka document aur saari photos delete kar di gayi hain.';
-    el.btnNewPrint.hidden = false;
     stopStatusPolling();
-    announce('Print complete and document deleted.');
-  } else if (isFailed) {
+    if (el.btnRetryPrint) el.btnRetryPrint.hidden = true;
+    applyTimelineStageIndex(2, false);
+    if (state.finalStageTimer) clearTimeout(state.finalStageTimer);
+    state.finalStageTimer = setTimeout(() => {
+      state.finalStageTimer = null;
+      applyTimelineStageIndex(3, true);
+      el.terminalMessage.hidden = false;
+      el.terminalMessage.className = 'terminal-banner success';
+      el.terminalMessage.textContent = '✅ Print Successful! Aapka document permanently delete ho gaya hai.';
+      el.btnNewPrint.hidden = false;
+      wipeLocalDocumentMemory();
+      state.orderId = null;
+      state.orderMeta = null;
+      state.razorpayOrder = null;
+      clearOrderUrlParam();
+      announce('Print successful and document data deleted.');
+    }, 550);
+    return;
+  }
+
+  if (isFailed) {
+    stopStatusPolling();
+    applyTimelineStageIndex(-1, false);
     el.terminalMessage.hidden = false;
     el.terminalMessage.className = 'terminal-banner error';
-    el.terminalMessage.textContent = statusPayload.refundedAt
-      ? 'ℹ️ Order refund / cancel ho gaya hai aur file delete ho gayi hai.'
-      : '⚠️ Print karne mein problem aayi. Counter par apna Order ID dikhayein.';
+    if (statusPayload.refundedAt) {
+      el.terminalMessage.textContent = 'ℹ️ Order refund / cancel ho gaya hai aur document delete ho gaya hai.';
+      if (el.btnRetryPrint) el.btnRetryPrint.hidden = true;
+      clearOrderUrlParam();
+    } else if (status === 'failed') {
+      const reason = statusPayload.failureReason ? ` (${statusPayload.failureReason})` : '';
+      el.terminalMessage.textContent = `⚠️ Print Failed${reason}. Document surakshit hai — printer check karke Retry Print dabayein.`;
+      if (el.btnRetryPrint) el.btnRetryPrint.hidden = false;
+    } else {
+      el.terminalMessage.textContent = '⚠️ Order expire ho gaya hai. Dobara print karne ke liye naya order banayein.';
+      if (el.btnRetryPrint) el.btnRetryPrint.hidden = true;
+      clearOrderUrlParam();
+    }
     el.btnNewPrint.hidden = false;
-    stopStatusPolling();
+    announce('Print failed.');
+    return;
   }
+
+  if (el.btnRetryPrint) el.btnRetryPrint.hidden = true;
+  el.btnNewPrint.hidden = true;
+  el.terminalMessage.hidden = true;
+  const order = ['paid', 'printing', 'printed', 'deleted'];
+  applyTimelineStageIndex(order.indexOf(status), false);
 }
 
 function stopStatusPolling() {
@@ -673,7 +643,7 @@ function startStatusPolling(orderId) {
     } catch {}
   };
   poll();
-  state.pollTimer = setInterval(poll, 2000);
+  state.pollTimer = setInterval(poll, 1500);
 }
 
 // Event Wiring
@@ -909,8 +879,8 @@ el.btnPayPrint.addEventListener('click', async () => {
     el.payAmountDisplay.textContent = `₹${Number(orderData.amount).toFixed(2)}`;
     el.btnRazorpayOpen.textContent = `💳 Pay ₹${Number(orderData.amount).toFixed(0)} via Razorpay UPI / QR`;
     el.btnRazorpayOpen.hidden = false;
-    clearUnlockedDocument();
     el.terminalMessage.hidden = true;
+    if (el.btnRetryPrint) el.btnRetryPrint.hidden = true;
     el.btnNewPrint.hidden = true;
     el.paymentPanel.hidden = false;
     el.liveStatusPanel.hidden = true;
@@ -954,35 +924,31 @@ el.btnRazorpayOpen.addEventListener('click', async () => {
   }
 });
 
-el.btnPrintDocument.addEventListener('click', () => {
-  const frame = document.getElementById('printable-pdf-frame');
-  if (frame || state.paidBlobUrl) {
-    triggerOriginalDocumentPrint({ kind: 'pdf', frame, blobUrl: state.paidBlobUrl });
-    return;
-  }
-  triggerOriginalDocumentPrint({ kind: 'a4' });
-});
+if (el.btnRetryPrint) {
+  el.btnRetryPrint.addEventListener('click', async () => {
+    if (!state.orderId) return;
+    el.btnRetryPrint.disabled = true;
+    try {
+      const res = await fetch(`/api/orders/${encodeURIComponent(state.orderId)}/retry`, {
+        method: 'POST'
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Retry print failed');
+      }
+      updateTimelineUI({ status: 'paid' });
+      startStatusPolling(state.orderId);
+      announce('Print job re-queued.');
+    } catch (err) {
+      alert(err.message || 'Retry print nahi ho paya.');
+    } finally {
+      el.btnRetryPrint.disabled = false;
+    }
+  });
+}
 
 el.btnNewPrint.addEventListener('click', () => {
-  stopStatusPolling();
-  state.orderId = null;
-  state.orderMeta = null;
-  state.razorpayOrder = null;
-  clearUnlockedDocument();
-  state.rawCanvases = { front: null, back: null };
-  state.corners = { front: null, back: null };
-  state.croppedBase = { front: null, back: null };
-  state.confirmedSides = { front: null, back: null };
-  state.directPdfFile = null;
-  state.directPdfPages = 1;
-  state.copies = 1;
-  syncCopiesUi();
-  try {
-    const cleanUrl = new URL(window.location.href);
-    cleanUrl.searchParams.delete('orderId');
-    window.history.replaceState({}, '', cleanUrl.toString());
-  } catch {}
-  goToStep(1);
+  resetWizardToStep1();
 });
 
 async function resumeOrderFromQuery() {
@@ -992,18 +958,24 @@ async function resumeOrderFromQuery() {
 
   try {
     const res = await fetch(`/api/orders/${encodeURIComponent(existingOrderId)}/status`);
-    if (!res.ok) return;
+    if (!res.ok) {
+      clearOrderUrlParam();
+      return;
+    }
     const data = await res.json();
+    if (data.status === 'deleted' || data.status === 'expired') {
+      clearOrderUrlParam();
+      return;
+    }
     state.orderId = data.orderId;
     state.orderMeta = data;
     el.orderIdDisplay.textContent = data.orderId;
     el.payAmountDisplay.textContent = `₹${Number(data.amount).toFixed(2)}`;
     el.btnRazorpayOpen.textContent = `💳 Pay ₹${Number(data.amount).toFixed(0)} via Razorpay UPI / QR`;
     el.btnRazorpayOpen.hidden = data.status !== 'unpaid';
-    clearUnlockedDocument();
     goToStep(4);
     updateTimelineUI(data);
-    if (!['deleted', 'expired', 'failed'].includes(data.status)) {
+    if (data.status !== 'failed') {
       startStatusPolling(data.orderId);
     }
   } catch {}

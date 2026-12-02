@@ -88,9 +88,13 @@ test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /pr
     assert.match(cspHeader, /frame-src[^;]*blob:/);
     const printHtml = await printRes.text();
     assert.match(printHtml, /<script src="https:\/\/checkout\.razorpay\.com\/v1\/checkout\.js"><\/script>/);
-    assert.match(printHtml, /id="printable-doc-panel"/);
-    assert.match(printHtml, /id="printable-doc-pages"/);
-    assert.match(printHtml, /id="btn-print-document"/);
+    assert.match(printHtml, /Payment Successful/);
+    assert.match(printHtml, /Printing\.\.\./);
+    assert.match(printHtml, /Print Successful/);
+    assert.match(printHtml, /Data Deleted/);
+    assert.match(printHtml, /id="btn-retry-print"/);
+    assert.match(printHtml, /id="btn-new-print"/);
+    assert.match(printHtml, /Print Another Document \/ Back to Start/);
     assert.match(printHtml, /PDF &amp; Single Image Page/);
     const idxAadhaar = printHtml.indexOf('value="aadhaar"');
     const idxSingle = printHtml.indexOf('value="single_page"');
@@ -106,7 +110,7 @@ test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /pr
     assert.match(printHtml, /id="copy-custom-val"/);
     assert.doesNotMatch(
       printHtml,
-      /id="payment-receipt"|PAID VIA UPI|id="mock-pay-panel"|id="btn-youpi-checkout"|id="btn-upi-intent"|id="upi-qr-box"/
+      /id="printable-doc-panel"|id="btn-print-document"|Print Document Again|id="payment-receipt"|PAID VIA UPI|id="mock-pay-panel"|id="btn-youpi-checkout"|id="btn-upi-intent"|id="upi-qr-box"/
     );
 
     // 2b. Photo Print orders ALWAYS enforce Colour mode and exact 4R / A4 preset pricing even if 'bw' sent
@@ -256,6 +260,47 @@ test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /pr
     assert.equal(okJson2.verified, true);
     assert.equal(okJson2.paid, true);
     assert.equal(okJson2.duplicate, true);
+
+    // 9. Retry endpoint rejects non-failed orders (409), allows failed -> paid only, and blocks retry after printed/deleted
+    const retryPaidTry = await fetch(`${baseUrl}/api/orders/${localOrder.orderId}/retry`, {
+      method: 'POST',
+      headers: httpsHeaders
+    });
+    assert.equal(retryPaidTry.status, 409);
+
+    const agentHeaders = { ...httpsHeaders, 'X-Agent-Secret': config.agentSecret };
+    const claimRes = await fetch(`${baseUrl}/api/agent/jobs/${localOrder.orderId}/file`, { headers: agentHeaders });
+    assert.equal(claimRes.status, 200);
+    const failRes = await fetch(`${baseUrl}/api/agent/jobs/${localOrder.orderId}/fail`, {
+      method: 'POST',
+      headers: { ...agentHeaders, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reason: 'Printer offline' })
+    });
+    assert.equal(failRes.status, 200);
+    assert.equal(db.getOrder(localOrder.orderId).status, 'failed');
+
+    const retryOk = await fetch(`${baseUrl}/api/orders/${localOrder.orderId}/retry`, {
+      method: 'POST',
+      headers: httpsHeaders
+    });
+    assert.equal(retryOk.status, 200);
+    const retryJson = await retryOk.json();
+    assert.equal(retryJson.status, 'paid');
+
+    const claimAgain = await fetch(`${baseUrl}/api/agent/jobs/${localOrder.orderId}/file`, { headers: agentHeaders });
+    assert.equal(claimAgain.status, 200);
+    const doneRes = await fetch(`${baseUrl}/api/agent/jobs/${localOrder.orderId}/done`, {
+      method: 'POST',
+      headers: agentHeaders
+    });
+    assert.equal(doneRes.status, 200);
+    assert.equal(db.getOrder(localOrder.orderId).status, 'deleted');
+
+    const retryDeletedTry = await fetch(`${baseUrl}/api/orders/${localOrder.orderId}/retry`, {
+      method: 'POST',
+      headers: httpsHeaders
+    });
+    assert.equal(retryDeletedTry.status, 409);
   } finally {
     server.close();
     db.close();

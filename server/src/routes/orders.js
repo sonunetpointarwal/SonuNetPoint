@@ -384,6 +384,33 @@ export function createOrderRoutes({
     return res.status(result.statusCode).json(result.body);
   });
 
+  router.post('/orders/:id/retry', (req, res) => {
+    const order = db.getOrder(req.params.id);
+    if (!order) {
+      return res.status(404).json({ error: 'Order not found.' });
+    }
+    if (order.status !== 'failed' || !order.paid_at) {
+      return res.status(409).json({
+        error: `Order cannot be retried in status '${order.status}'.`,
+        status: order.status
+      });
+    }
+    const safePath = fileStore.resolveSafePath(order.file_path);
+    if (!safePath || !fileStore.exists(safePath)) {
+      return res.status(410).json({ error: 'Document file is no longer available on server.' });
+    }
+
+    try {
+      const updated = db.transitionOrder(order.id, 'paid', { failureReason: null });
+      return res.json({
+        orderId: updated.id,
+        status: updated.status
+      });
+    } catch (err) {
+      return res.status(409).json({ error: err.message || 'Unable to retry print.' });
+    }
+  });
+
   router.get('/orders/:id/status', (req, res) => {
     const order = db.getOrder(req.params.id);
     if (!order) {

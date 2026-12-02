@@ -880,17 +880,24 @@
   border-radius: 14px;
   border: var(--border);
   background: var(--bg-cream);
-  opacity: 0.6;
+  opacity: 0.52;
+  transition: opacity 0.25s ease, background-color 0.25s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .status-timeline li .dot {
+  position: relative;
   flex-shrink: 0;
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-top: 0.2rem;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.15rem;
   border-radius: 50%;
   border: 1.5px solid var(--ink);
   background: #E5E7EB;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
 }
 
 .status-timeline li strong {
@@ -908,11 +915,24 @@
 .status-timeline li.active {
   opacity: 1;
   background: var(--yellow);
-  box-shadow: 0 2px 0 var(--ink);
+  box-shadow: 0 3px 0 var(--ink);
+  transform: translateY(-1px);
 }
 
 .status-timeline li.active .dot {
   background: var(--orange);
+  animation: statusPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes statusPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(235, 123, 38, 0.55);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(235, 123, 38, 0);
+    transform: scale(1.08);
+  }
 }
 
 .status-timeline li.done {
@@ -922,6 +942,17 @@
 
 .status-timeline li.done .dot {
   background: var(--green);
+  color: #064E3B;
+}
+
+.status-timeline li.done .dot::after {
+  content: '✓';
+}
+
+.status-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
 }
 
 .terminal-banner {
@@ -982,158 +1013,4 @@
   justify-content: flex-end;
   gap: 0.65rem;
   margin-top: 0.85rem;
-}
-
-/* Unlocked Original A4 Printable Document Area */
-.printable-doc-panel {
-  margin: 0 0 1.25rem;
-  padding: 0.95rem;
-  border: var(--border);
-  border-radius: 16px;
-  background: var(--bg-cream);
-}
-
-.printable-doc-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.75rem;
-  border-bottom: var(--border);
-}
-
-.printable-doc-sub {
-  margin: 0.15rem 0 0;
-  font-size: 0.84rem;
-  color: var(--ink-muted);
-}
-
-.printable-doc-pages {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-}
-
-.printable-a4-page {
-  width: min(100%, 420px);
-  aspect-ratio: 210 / 297;
-  display: block;
-  background: #ffffff;
-  border: var(--border);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.14);
-}
-
-.printable-4r-page {
-  width: min(100%, 300px);
-  aspect-ratio: 102 / 152;
-  display: block;
-  background: #ffffff;
-  border: var(--border);
-  border-radius: 6px;
-  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.14);
-}
-
-.printable-pdf-frame {
-  width: 100%;
-  min-height: 460px;
-  border: var(--border);
-  border-radius: 8px;
-  background: #ffffff;
-}
-
-@media print {
-  @page {
-    size: A4 portrait;
-    margin: 0;
-  }
-
-  html,
-  body {
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-  }
-
-  .site-header,
-  .mobile-quick-strip,
-  .site-footer,
-  .ad-header-shell,
-  .ad-footer-shell,
-  .ad-slot-sticky,
-  .print-hero-strip,
-  .stepper-nav,
-  #step-1,
-  #step-2,
-  #step-3,
-  #step-4-heading,
-  .order-id-pill,
-  #payment-panel,
-  #live-status-panel,
-  .printable-doc-toolbar,
-  .no-print {
-    display: none !important;
-  }
-
-  .portal-main,
-  .page-shell,
-  .print-portal-wrap,
-  .app-main,
-  #step-4:not([hidden]),
-  #printable-doc-panel:not([hidden]),
-  #printable-doc-pages {
-    display: block !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-  }
-
-  #printable-doc-panel[hidden] {
-    display: none !important;
-  }
-
-  .printable-a4-page {
-    display: block !important;
-    width: 210mm !important;
-    height: 297mm !important;
-    max-width: 210mm !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    object-fit: contain !important;
-    page-break-after: always;
-    break-after: page;
-  }
-
-  .printable-4r-page {
-    display: block !important;
-    width: 102mm !important;
-    height: 152mm !important;
-    max-width: 102mm !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    object-fit: contain !important;
-    page-break-after: always;
-    break-after: page;
-  }
-
-  .printable-a4-page:last-child,
-  .printable-4r-page:last-child {
-    page-break-after: auto;
-    break-after: auto;
-  }
 }

@@ -315,56 +315,48 @@ export function renderPrintPageBody({ siteSettings }) {
           <p id="waiting-note" class="waiting-note">💳 Razorpay UPI App / QR Scan window khulega...</p>
         </div>
 
-        <div id="printable-doc-panel" class="printable-doc-panel" hidden aria-live="polite">
-          <div class="printable-doc-toolbar no-print">
-            <div>
-              <strong>✅ Payment Verified — Document Ready for Print</strong>
-              <p class="printable-doc-sub">Neeche aapka original A4 print layout hai.</p>
-            </div>
-            <button type="button" id="btn-print-document" class="btn btn-primary btn-sm">
-              🖨️ Print Document Again
-            </button>
-          </div>
-          <div id="printable-doc-pages" class="printable-doc-pages"></div>
-        </div>
-
         <div id="live-status-panel" class="live-status-panel" hidden>
           <ol class="status-timeline" id="status-timeline">
             <li data-state="paid">
               <span class="dot" aria-hidden="true"></span>
               <div>
-                <strong>Paid / Payment Verified</strong>
-                <p>Payment mil gaya, print job queue mein hai</p>
+                <strong>Payment Successful</strong>
+                <p>Payment verified — print job counter queue mein bhej diya gaya hai</p>
               </div>
             </li>
             <li data-state="printing">
               <span class="dot" aria-hidden="true"></span>
               <div>
-                <strong>Printing / Print Ho Raha Hai</strong>
-                <p>Cafe printer par document print ho raha hai...</p>
+                <strong>Printing...</strong>
+                <p>Print ho raha hai — Canon G3070 printer par print chal raha hai...</p>
               </div>
             </li>
             <li data-state="printed">
               <span class="dot" aria-hidden="true"></span>
               <div>
-                <strong>Printed / Print Complete</strong>
-                <p>Apna printout counter/printer tray se lein</p>
+                <strong>Print Successful</strong>
+                <p>Print complete! Apna printout counter se lein</p>
               </div>
             </li>
             <li data-state="deleted">
               <span class="dot" aria-hidden="true"></span>
               <div>
-                <strong>Data Deleted / Document Deleted</strong>
-                <p>Aapka PDF aur saari photos server se turant delete ho gayi hain.</p>
+                <strong>Data Deleted</strong>
+                <p>Document server aur memory se permanently delete ho gaya hai.</p>
               </div>
             </li>
           </ol>
 
           <div id="terminal-message" class="terminal-banner" hidden></div>
 
-          <button type="button" id="btn-new-print" class="btn btn-secondary btn-full" hidden>
-            🖨️ Naya Document Print Karein
-          </button>
+          <div class="status-actions">
+            <button type="button" id="btn-retry-print" class="btn btn-primary btn-full" hidden>
+              🔄 Retry Print
+            </button>
+            <button type="button" id="btn-new-print" class="btn btn-secondary btn-full" hidden>
+              🖨️ Print Another Document / Back to Start
+            </button>
+          </div>
         </div>
       </section>
     </div>
