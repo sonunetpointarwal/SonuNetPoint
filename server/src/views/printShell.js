@@ -88,7 +88,7 @@ export function renderPrintPageBody({ siteSettings }) {
               <span class="doc-card">
                 <span class="doc-icon" aria-hidden="true">🤳</span>
                 <span class="doc-title">Photo Print</span>
-                <span class="doc-desc">1 / 6 / 12 / 30 Pics • Colour ₹60</span>
+                <span class="doc-desc">4R (6 / 12 / Full) ya A4 Full • Colour</span>
               </span>
             </label>
           </div>
@@ -200,7 +200,7 @@ export function renderPrintPageBody({ siteSettings }) {
         </div>
 
         <h2 id="step-3-heading" tabindex="-1">Final A4 Preview &amp; Print Settings</h2>
-        <p class="section-sub">Check karein — A4 white paper par bilkul aisa print niklega</p>
+        <p id="step-3-sub" class="section-sub">Check karein — paper par bilkul aisa print niklega</p>
 
         <div id="a4-preview-wrapper" class="a4-preview-wrapper">
           <div class="a4-sheet" id="a4-sheet">
@@ -224,59 +224,23 @@ export function renderPrintPageBody({ siteSettings }) {
         </fieldset>
 
         <fieldset id="photo-layout-fieldset" class="option-fieldset" hidden>
-          <legend>Photo Count &amp; Size (1-Click Set on A4)</legend>
+          <legend>Photo Paper &amp; Option (4R = 102×152 mm / A4 Full)</legend>
           <div class="photo-pill-grid">
             <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_1" class="visually-hidden">
-              <span>1 Pic</span>
+              <input type="radio" name="photoLayout" value="4r_6" checked class="visually-hidden">
+              <span>4R • 6 Pics (<span id="rate-4r-6-label">₹30</span>)</span>
             </label>
             <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_2" class="visually-hidden">
-              <span>2 Pics</span>
+              <input type="radio" name="photoLayout" value="4r_12" class="visually-hidden">
+              <span>4R • 12 Pics (<span id="rate-4r-12-label">₹50</span>)</span>
             </label>
             <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_4" class="visually-hidden">
-              <span>4 Pics</span>
-            </label>
-            <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_6" checked class="visually-hidden">
-              <span>6 Pics</span>
-            </label>
-            <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_8" class="visually-hidden">
-              <span>8 Pics</span>
-            </label>
-            <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_12" class="visually-hidden">
-              <span>12 Pics</span>
-            </label>
-            <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_16" class="visually-hidden">
-              <span>16 Pics</span>
-            </label>
-            <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_20" class="visually-hidden">
-              <span>20 Pics</span>
-            </label>
-            <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_24" class="visually-hidden">
-              <span>24 Pics</span>
-            </label>
-            <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="passport_30" class="visually-hidden">
-              <span>30 Pics</span>
-            </label>
-            <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="postcard_1" class="visually-hidden">
-              <span>4×6" (1)</span>
-            </label>
-            <label class="pill-option photo-pill-option">
-              <input type="radio" name="photoLayout" value="postcard_2" class="visually-hidden">
-              <span>4×6" (2)</span>
+              <input type="radio" name="photoLayout" value="4r_full" class="visually-hidden">
+              <span>4R Full (<span id="rate-4r-full-label">₹50</span>)</span>
             </label>
             <label class="pill-option photo-pill-option">
               <input type="radio" name="photoLayout" value="full_a4" class="visually-hidden">
-              <span>Full A4</span>
+              <span>A4 Full (<span id="rate-a4-full-label">₹120</span>)</span>
             </label>
           </div>
         </fieldset>
@@ -307,7 +271,7 @@ export function renderPrintPageBody({ siteSettings }) {
         </fieldset>
 
         <div id="photo-color-lock-note" class="photo-color-lock-note" hidden>
-          🌈 <strong>Photo Print (Fixed):</strong> Hamesha full <strong>Colour</strong> mein print hoga (<strong><span id="rate-photo-label">₹60</span> / sheet</strong>)
+          🌈 <strong>Photo Print (Always Colour):</strong> <span id="rate-photo-label">4R (102×152 mm) • 6 Pics — ₹30 / sheet</span>
         </div>
 
         <div class="price-summary" aria-live="polite">

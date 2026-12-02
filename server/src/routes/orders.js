@@ -4,6 +4,7 @@ import {
   VALID_DOC_TYPES,
   VALID_COLOR_MODES,
   VALID_SIZE_MODES,
+  VALID_PHOTO_LAYOUTS,
   calculateOrderAmountPaise,
   paiseToRupeesString
 } from '../services/pricing.js';
@@ -30,10 +31,20 @@ export function createOrderRoutes({
     res.json({
       bwPriceInr: siteSettings.bwPricePaise / 100,
       colorPriceInr: siteSettings.colorPricePaise / 100,
-      photoPriceInr: siteSettings.photoPricePaise / 100,
+      photoPricesInr: {
+        '4r_6': siteSettings.photo4r6PricePaise / 100,
+        '4r_12': siteSettings.photo4r12PricePaise / 100,
+        '4r_full': siteSettings.photo4rFullPricePaise / 100,
+        'full_a4': siteSettings.photoA4FullPricePaise / 100
+      },
       bwPricePaise: siteSettings.bwPricePaise,
       colorPricePaise: siteSettings.colorPricePaise,
-      photoPricePaise: siteSettings.photoPricePaise,
+      photoPricesPaise: {
+        '4r_6': siteSettings.photo4r6PricePaise,
+        '4r_12': siteSettings.photo4r12PricePaise,
+        '4r_full': siteSettings.photo4rFullPricePaise,
+        'full_a4': siteSettings.photoA4FullPricePaise
+      },
       cafeName: siteSettings.cafeName,
       contactAddress: siteSettings.contactAddress,
       contactPhone: siteSettings.contactPhone,
@@ -56,6 +67,7 @@ export function createOrderRoutes({
       const copies = Number.parseInt(req.body.copies || '1', 10);
       const rawColorMode = String(req.body.colorMode || 'bw').trim();
       const sizeMode = String(req.body.sizeMode || 'actual').trim();
+      const photoLayout = String(req.body.photoLayout || '4r_6').trim();
 
       if (!VALID_DOC_TYPES.has(docType)) {
         return res.status(400).json({ error: 'Invalid document type.' });
@@ -66,6 +78,9 @@ export function createOrderRoutes({
       if (!VALID_SIZE_MODES.has(sizeMode)) {
         return res.status(400).json({ error: 'Invalid size mode.' });
       }
+      if (docType === 'photo' && !VALID_PHOTO_LAYOUTS.has(photoLayout)) {
+        return res.status(400).json({ error: 'Invalid photo layout.' });
+      }
 
       // Photo Print ALWAYS prints in full Colour
       const colorMode = docType === 'photo' ? 'color' : rawColorMode;
@@ -74,12 +89,18 @@ export function createOrderRoutes({
       const settings = db.getSettings();
       const amountPaise = calculateOrderAmountPaise({
         docType,
+        photoLayout,
         copies,
         pages: pageCount,
         colorMode,
         bwPricePaise: settings.bwPricePaise,
         colorPricePaise: settings.colorPricePaise,
-        photoPricePaise: settings.photoPricePaise
+        photoPricesPaise: {
+          '4r_6': settings.photo4r6PricePaise,
+          '4r_12': settings.photo4r12PricePaise,
+          '4r_full': settings.photo4rFullPricePaise,
+          'full_a4': settings.photoA4FullPricePaise
+        }
       });
 
       const filePath = await fileStore.savePdfBuffer(pdfBuffer);
@@ -109,7 +130,8 @@ export function createOrderRoutes({
         currency: order.currency,
         pages: pageCount,
         copies: order.copies,
-        colorMode: order.color_mode
+        colorMode: order.color_mode,
+        photoLayout: docType === 'photo' ? photoLayout : null
       });
     } catch (err) {
       return res.status(400).json({ error: err.message || 'Failed to create order.' });

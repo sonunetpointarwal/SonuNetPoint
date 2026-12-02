@@ -521,6 +521,11 @@
   display: flex;
 }
 
+.a4-sheet.is-4r-sheet {
+  width: min(100%, 260px);
+  aspect-ratio: 102 / 152;
+}
+
 #a4-preview-canvas {
   width: 100%;
   height: 100%;
@@ -615,8 +620,14 @@
 
 .photo-pill-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
-  gap: 0.42rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.48rem;
+}
+
+@media (min-width: 520px) {
+  .photo-pill-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 .photo-pill-option {
@@ -624,11 +635,11 @@
 }
 
 .photo-pill-option > span {
-  min-block-size: 36px;
-  padding: 0.3rem 0.35rem;
+  min-block-size: 40px;
+  padding: 0.38rem 0.45rem;
   border-radius: 10px;
-  font-size: 0.78rem;
-  line-height: 1.15;
+  font-size: 0.8rem;
+  line-height: 1.2;
   white-space: nowrap;
 }
 
@@ -968,6 +979,16 @@
   box-shadow: 0 6px 18px rgba(17, 17, 17, 0.14);
 }
 
+.printable-4r-page {
+  width: min(100%, 300px);
+  aspect-ratio: 102 / 152;
+  display: block;
+  background: #ffffff;
+  border: var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.14);
+}
+
 .printable-pdf-frame {
   width: 100%;
   min-height: 460px;
@@ -1047,7 +1068,23 @@
     break-after: page;
   }
 
-  .printable-a4-page:last-child {
+  .printable-4r-page {
+    display: block !important;
+    width: 102mm !important;
+    height: 152mm !important;
+    max-width: 102mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    object-fit: contain !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .printable-a4-page:last-child,
+  .printable-4r-page:last-child {
     page-break-after: auto;
     break-after: auto;
   }

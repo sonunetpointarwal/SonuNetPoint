@@ -9,15 +9,24 @@ export const VALID_DOC_TYPES = new Set([
 
 export const VALID_COLOR_MODES = new Set(['bw', 'color']);
 export const VALID_SIZE_MODES = new Set(['actual', 'large']);
+export const VALID_PHOTO_LAYOUTS = new Set(['4r_6', '4r_12', '4r_full', 'full_a4']);
+
+const DEFAULT_PHOTO_PRICES_PAISE = Object.freeze({
+  '4r_6': 3000,
+  '4r_12': 5000,
+  '4r_full': 5000,
+  'full_a4': 12000
+});
 
 export function calculateOrderAmountPaise({
   docType = '',
+  photoLayout = '4r_6',
   copies,
   pages = 1,
   colorMode,
   bwPricePaise,
   colorPricePaise,
-  photoPricePaise = 6000
+  photoPricesPaise = DEFAULT_PHOTO_PRICES_PAISE
 }) {
   const cleanCopies = Number.parseInt(copies, 10);
   const cleanPages = Number.parseInt(pages, 10);
@@ -33,7 +42,8 @@ export function calculateOrderAmountPaise({
 
   let unitPrice;
   if (docType === 'photo') {
-    unitPrice = Number(photoPricePaise) || 6000;
+    const cleanLayout = VALID_PHOTO_LAYOUTS.has(photoLayout) ? photoLayout : '4r_6';
+    unitPrice = Number(photoPricesPaise?.[cleanLayout] ?? DEFAULT_PHOTO_PRICES_PAISE[cleanLayout]);
   } else {
     unitPrice = colorMode === 'color' ? Number(colorPricePaise) : Number(bwPricePaise);
   }

@@ -77,7 +77,7 @@ test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /pr
     assert.equal(cfgJson.razorpayEnabled, true);
     assert.equal(cfgJson.bwPriceInr, 10);
     assert.equal(cfgJson.colorPriceInr, 15);
-    assert.equal(cfgJson.photoPriceInr, 60);
+    assert.deepEqual(cfgJson.photoPricesInr, { '4r_6': 30, '4r_12': 50, '4r_full': 50, 'full_a4': 120 });
     assert.equal(cfgJson.razorpayKeySecret, undefined);
 
     // 2. /print page loads checkout.razorpay.com + includes original printable document container + sets CSP
@@ -96,31 +96,42 @@ test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /pr
     const idxSingle = printHtml.indexOf('value="single_page"');
     const idxPan = printHtml.indexOf('value="pan"');
     assert.ok(idxAadhaar > 0 && idxSingle > idxAadhaar && idxPan > idxSingle, 'Doc card order: Aadhaar -> PDF & Single Image -> PAN');
-    for (const preset of ['passport_1', 'passport_6', 'passport_12', 'passport_24', 'passport_30', 'postcard_1', 'postcard_2', 'full_a4']) {
+    for (const preset of ['4r_6', '4r_12', '4r_full', 'full_a4']) {
       assert.ok(printHtml.includes(`value="${preset}"`), `Missing photo layout preset ${preset}`);
     }
+    assert.doesNotMatch(printHtml, /passport_1|passport_30|postcard_1/);
     assert.match(printHtml, /id="photo-color-lock-note"/);
     assert.doesNotMatch(
       printHtml,
       /id="payment-receipt"|PAID VIA UPI|id="mock-pay-panel"|id="btn-youpi-checkout"|id="btn-upi-intent"|id="upi-qr-box"/
     );
 
-    // 2b. Photo Print order ALWAYS enforces Colour mode and ₹60 (6000 paise) even if 'bw' sent
-    const photoForm = new FormData();
-    photoForm.append('file', new Blob([await makePdfBuf()], { type: 'application/pdf' }), 'photo.pdf');
-    photoForm.append('docType', 'photo');
-    photoForm.append('copies', '1');
-    photoForm.append('colorMode', 'bw');
-    const photoOrderRes = await fetch(`${baseUrl}/api/orders`, {
-      method: 'POST',
-      headers: httpsHeaders,
-      body: photoForm
-    });
-    assert.equal(photoOrderRes.status, 201);
-    const photoOrder = await photoOrderRes.json();
-    assert.equal(photoOrder.amountPaise, 6000);
-    assert.equal(photoOrder.amount, '60.00');
-    assert.equal(photoOrder.colorMode, 'color');
+    // 2b. Photo Print orders ALWAYS enforce Colour mode and exact 4R / A4 preset pricing even if 'bw' sent
+    const photoExpectations = [
+      { layout: '4r_6', paise: 3000, inr: '30.00' },
+      { layout: '4r_12', paise: 5000, inr: '50.00' },
+      { layout: '4r_full', paise: 5000, inr: '50.00' },
+      { layout: 'full_a4', paise: 12000, inr: '120.00' }
+    ];
+    for (const exp of photoExpectations) {
+      const photoForm = new FormData();
+      photoForm.append('file', new Blob([await makePdfBuf()], { type: 'application/pdf' }), 'photo.pdf');
+      photoForm.append('docType', 'photo');
+      photoForm.append('photoLayout', exp.layout);
+      photoForm.append('copies', '1');
+      photoForm.append('colorMode', 'bw');
+      const photoOrderRes = await fetch(`${baseUrl}/api/orders`, {
+        method: 'POST',
+        headers: httpsHeaders,
+        body: photoForm
+      });
+      assert.equal(photoOrderRes.status, 201);
+      const photoOrder = await photoOrderRes.json();
+      assert.equal(photoOrder.amountPaise, exp.paise);
+      assert.equal(photoOrder.amount, exp.inr);
+      assert.equal(photoOrder.colorMode, 'color');
+      assert.equal(photoOrder.photoLayout, exp.layout);
+    }
 
     // 3. Create print order (1 copy B/W = ₹10.00 = 1000 paise)
     const form = new FormData();

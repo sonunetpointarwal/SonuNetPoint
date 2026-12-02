@@ -7,35 +7,51 @@
 export const CM_TO_PT = 72 / 2.54; // 28.3464566929
 export const A4_WIDTH_PT = 21.0 * CM_TO_PT;  // ~595.28 pt
 export const A4_HEIGHT_PT = 29.7 * CM_TO_PT; // ~841.89 pt
+export const FOUR_R_WIDTH_PT = 10.2 * CM_TO_PT;  // 102 mm (4 in)
+export const FOUR_R_HEIGHT_PT = 15.2 * CM_TO_PT; // 152 mm (6 in)
 
 export const CARD_DIMENSIONS_CM = {
   actual: { w: 9.4, h: 5.8 },
   large: { w: 9.4, h: 5.8 }
 };
 
-export const PASSPORT_CM = { w: 3.5, h: 4.5 };
-
-const PHOTO_GRID_PRESETS = {
-  passport_1: { cols: 1, rows: 1, wCm: 3.5, hCm: 4.5, gapXCm: 0, gapYCm: 0, topYCm: 2.2 },
-  passport_2: { cols: 2, rows: 1, wCm: 3.5, hCm: 4.5, gapXCm: 0.9, gapYCm: 0, topYCm: 2.2 },
-  passport_4: { cols: 4, rows: 1, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0, topYCm: 2.2 },
-  passport_6: { cols: 3, rows: 2, wCm: 3.5, hCm: 4.5, gapXCm: 0.9, gapYCm: 0.9, topYCm: 2.2 },
-  passport_8: { cols: 4, rows: 2, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0.8, topYCm: 2.0 },
-  passport_12: { cols: 4, rows: 3, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0.7, topYCm: 1.8 },
-  passport_16: { cols: 4, rows: 4, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0.6, topYCm: 1.6 },
-  passport_20: { cols: 4, rows: 5, wCm: 3.5, hCm: 4.5, gapXCm: 0.7, gapYCm: 0.5, topYCm: 1.4 },
-  passport_24: { cols: 4, rows: 6, wCm: 3.3, hCm: 4.2, gapXCm: 0.6, gapYCm: 0.4, topYCm: 1.2 },
-  passport_30: { cols: 5, rows: 6, wCm: 3.2, hCm: 4.0, gapXCm: 0.4, gapYCm: 0.4, topYCm: 1.3 },
-  postcard_1: { cols: 1, rows: 1, wCm: 10.0, hCm: 15.0, gapXCm: 0, gapYCm: 0, topYCm: 2.0 },
-  postcard_2: { cols: 1, rows: 2, wCm: 10.0, hCm: 13.2, gapXCm: 0, gapYCm: 0.8, topYCm: 1.2 }
+export const PHOTO_4R_PRESETS = {
+  '4r_6': { cols: 2, rows: 3, wCm: 3.5, hCm: 4.4, gapXCm: 0.8, gapYCm: 0.4 },
+  '4r_12': { cols: 3, rows: 4, wCm: 2.7, hCm: 3.35, gapXCm: 0.35, gapYCm: 0.28 }
 };
 
+export function getPaperSpec(docType, photoLayout = '4r_6') {
+  if (docType === 'photo' && photoLayout !== 'full_a4') {
+    return {
+      key: '4R',
+      label: '4R (102 × 152 mm / 4 × 6 in)',
+      wMm: 102,
+      hMm: 152,
+      wCm: 10.2,
+      hCm: 15.2,
+      wPt: FOUR_R_WIDTH_PT,
+      hPt: FOUR_R_HEIGHT_PT
+    };
+  }
+  return {
+    key: 'A4',
+    label: 'A4 (210 × 297 mm)',
+    wMm: 210,
+    hMm: 297,
+    wCm: 21.0,
+    hCm: 29.7,
+    wPt: A4_WIDTH_PT,
+    hPt: A4_HEIGHT_PT
+  };
+}
+
 /**
- * Computes exact placement boxes in top-down A4 points (origin top-left)
- * so both the HTML Canvas A4 preview and pdf-lib output match identically.
+ * Computes exact placement boxes in top-down points (origin top-left)
+ * for 4R (102 x 152 mm) or A4 (210 x 297 mm) sheets.
  */
-export function computeA4Layout({ docType, sizeMode = 'actual', photoLayout = 'passport_6', hasBack = false }) {
+export function computeA4Layout({ docType, sizeMode = 'actual', photoLayout = '4r_6', hasBack = false }) {
   const boxes = [];
+  const paper = getPaperSpec(docType, photoLayout);
 
   if (docType === 'single_page') {
     const margin = 1.2 * CM_TO_PT;
@@ -43,8 +59,8 @@ export function computeA4Layout({ docType, sizeMode = 'actual', photoLayout = 'p
       side: 'front',
       x: margin,
       y: margin,
-      w: A4_WIDTH_PT - margin * 2,
-      h: A4_HEIGHT_PT - margin * 2,
+      w: paper.wPt - margin * 2,
+      h: paper.hPt - margin * 2,
       fit: 'contain'
     });
     return boxes;
@@ -52,26 +68,40 @@ export function computeA4Layout({ docType, sizeMode = 'actual', photoLayout = 'p
 
   if (docType === 'photo') {
     if (photoLayout === 'full_a4') {
-      const margin = 1.2 * CM_TO_PT;
+      const margin = 0.8 * CM_TO_PT;
       boxes.push({
         side: 'front',
         x: margin,
         y: margin,
-        w: A4_WIDTH_PT - margin * 2,
-        h: A4_HEIGHT_PT - margin * 2,
+        w: paper.wPt - margin * 2,
+        h: paper.hPt - margin * 2,
         fit: 'contain'
       });
       return boxes;
     }
 
-    const preset = PHOTO_GRID_PRESETS[photoLayout] || PHOTO_GRID_PRESETS.passport_6;
+    if (photoLayout === '4r_full') {
+      const margin = 0.3 * CM_TO_PT;
+      boxes.push({
+        side: 'front',
+        x: margin,
+        y: margin,
+        w: paper.wPt - margin * 2,
+        h: paper.hPt - margin * 2,
+        fit: 'contain'
+      });
+      return boxes;
+    }
+
+    const preset = PHOTO_4R_PRESETS[photoLayout] || PHOTO_4R_PRESETS['4r_6'];
     const pW = preset.wCm * CM_TO_PT;
     const pH = preset.hCm * CM_TO_PT;
     const gapX = preset.gapXCm * CM_TO_PT;
     const gapY = preset.gapYCm * CM_TO_PT;
     const totalW = preset.cols * pW + (preset.cols - 1) * gapX;
-    const startX = (A4_WIDTH_PT - totalW) / 2;
-    const startY = preset.topYCm * CM_TO_PT;
+    const totalH = preset.rows * pH + (preset.rows - 1) * gapY;
+    const startX = (paper.wPt - totalW) / 2;
+    const startY = (paper.hPt - totalH) / 2;
 
     for (let r = 0; r < preset.rows; r++) {
       for (let c = 0; c < preset.cols; c++) {
@@ -98,11 +128,11 @@ export function computeA4Layout({ docType, sizeMode = 'actual', photoLayout = 'p
   if (hasBack) {
     const gapX = 0.3 * CM_TO_PT;
     const totalW = cardW * 2 + gapX;
-    const startX = (A4_WIDTH_PT - totalW) / 2;
+    const startX = (paper.wPt - totalW) / 2;
     boxes.push({ side: 'front', x: startX, y: topY, w: cardW, h: cardH, fit: 'fill' });
     boxes.push({ side: 'back', x: startX + cardW + gapX, y: topY, w: cardW, h: cardH, fit: 'fill' });
   } else {
-    const x = (A4_WIDTH_PT - cardW) / 2;
+    const x = (paper.wPt - cardW) / 2;
     boxes.push({ side: 'front', x, y: topY, w: cardW, h: cardH, fit: 'fill' });
   }
 
@@ -138,11 +168,12 @@ function drawFitted(ctx, imgCanvas, box) {
 }
 
 /**
- * Renders the visual A4 preview onto a canvas (supports custom width for high-DPI printing).
+ * Renders the visual paper preview (4R 102x152 mm or A4 210x297 mm) onto a canvas.
  */
 export function renderA4Preview(previewCanvas, sides, options, targetWidth = 630) {
+  const paper = getPaperSpec(options.docType, options.photoLayout);
   const previewW = Math.max(300, Math.round(Number(targetWidth) || 630));
-  const previewH = Math.round(previewW * (29.7 / 21.0));
+  const previewH = Math.round(previewW * (paper.hCm / paper.wCm));
   const lineScale = previewW / 630;
   previewCanvas.width = previewW;
   previewCanvas.height = previewH;
@@ -151,13 +182,16 @@ export function renderA4Preview(previewCanvas, sides, options, targetWidth = 630
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, previewW, previewH);
 
-  const ptScale = previewW / A4_WIDTH_PT;
+  const ptScale = previewW / paper.wPt;
   const boxes = computeA4Layout({
     docType: options.docType,
     sizeMode: options.sizeMode,
     photoLayout: options.photoLayout,
     hasBack: Boolean(sides.back)
   });
+
+  const drawCutBorders = options.docType !== 'single_page'
+    && !(options.docType === 'photo' && (options.photoLayout === '4r_full' || options.photoLayout === 'full_a4'));
 
   ctx.save();
   if (options.docType !== 'photo' && options.colorMode === 'bw') {
@@ -176,8 +210,7 @@ export function renderA4Preview(previewCanvas, sides, options, targetWidth = 630
     };
     const placed = drawFitted(ctx, imgCanvas, scaled);
 
-    // Crisp border around each card
-    if (options.docType !== 'single_page') {
+    if (drawCutBorders) {
       ctx.save();
       ctx.filter = 'none';
       ctx.strokeStyle = '#334155';
@@ -253,23 +286,24 @@ function cropCanvasToCoverAspect(canvas, targetAspect) {
 }
 
 /**
- * Generates an exact white-background A4 PDF Blob using pdf-lib.
+ * Generates an exact white-background 4R (102x152mm) or A4 PDF Blob using pdf-lib.
  */
 export async function buildA4PdfBlob(sides, options) {
   if (!window.PDFLib) {
     throw new Error('PDF library is still loading. Please try again in a second.');
   }
 
+  const paper = getPaperSpec(options.docType, options.photoLayout);
   const { PDFDocument, rgb } = window.PDFLib;
   const pdfDoc = await PDFDocument.create();
-  const page = pdfDoc.addPage([A4_WIDTH_PT, A4_HEIGHT_PT]);
+  const page = pdfDoc.addPage([paper.wPt, paper.hPt]);
 
   // White background rectangle
   page.drawRectangle({
     x: 0,
     y: 0,
-    width: A4_WIDTH_PT,
-    height: A4_HEIGHT_PT,
+    width: paper.wPt,
+    height: paper.hPt,
     color: rgb(1, 1, 1)
   });
 
@@ -310,7 +344,7 @@ export async function buildA4PdfBlob(sides, options) {
     }
 
     // pdf-lib origin is bottom-left
-    const pdfY = A4_HEIGHT_PT - topY - drawH;
+    const pdfY = paper.hPt - topY - drawH;
 
     page.drawImage(img, {
       x: drawX,

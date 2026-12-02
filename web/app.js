@@ -6,7 +6,14 @@ import {
   warpPerspectiveCrop,
   CornerEditor
 } from '/print/cropper.js';
-import { renderA4Preview, buildA4PdfBlob } from '/print/pdfBuilder.js';
+import { getPaperSpec, renderA4Preview, buildA4PdfBlob } from '/print/pdfBuilder.js';
+
+const PHOTO_LAYOUT_LABELS = {
+  '4r_6': '4R (102×152 mm) • 6 Pics',
+  '4r_12': '4R (102×152 mm) • 12 Pics',
+  '4r_full': '4R Full (102×152 mm)',
+  'full_a4': 'A4 Full (210×297 mm)'
+};
 
 const DOC_LABELS = {
   aadhaar: 'Aadhaar Card',
@@ -30,13 +37,13 @@ const state = {
   directPdfFile: null,
   directPdfPages: 1,
   sizeMode: 'actual',
-  photoLayout: 'passport_6',
+  photoLayout: '4r_6',
   copies: 1,
   colorMode: 'bw',
   pricing: {
     bwPriceInr: 10,
     colorPriceInr: 15,
-    photoPriceInr: 60,
+    photoPricesInr: { '4r_6': 30, '4r_12': 50, '4r_full': 50, 'full_a4': 120 },
     cafeName: 'Sonu Net Point',
     contactAddress: 'Kinjer, Arwal, Bihar',
     contactPhone: '9801854128',
@@ -92,6 +99,8 @@ const el = {
   btnRetakeFromPreview: document.getElementById('btn-retake-from-preview'),
   btnConfirmSide: document.getElementById('btn-confirm-side'),
   btnBackTo2: document.getElementById('btn-back-to-2'),
+  step3Heading: document.getElementById('step-3-heading'),
+  step3Sub: document.getElementById('step-3-sub'),
   a4Sheet: document.getElementById('a4-sheet'),
   a4PreviewCanvas: document.getElementById('a4-preview-canvas'),
   pdfDirectCard: document.getElementById('pdf-direct-card'),
@@ -104,6 +113,10 @@ const el = {
   rateBwLabel: document.getElementById('rate-bw-label'),
   rateColorLabel: document.getElementById('rate-color-label'),
   ratePhotoLabel: document.getElementById('rate-photo-label'),
+  rate4r6Label: document.getElementById('rate-4r-6-label'),
+  rate4r12Label: document.getElementById('rate-4r-12-label'),
+  rate4rFullLabel: document.getElementById('rate-4r-full-label'),
+  rateA4FullLabel: document.getElementById('rate-a4-full-label'),
   priceBreakdown: document.getElementById('price-breakdown'),
   priceTotal: document.getElementById('price-total'),
   uploadError: document.getElementById('upload-error'),
@@ -283,17 +296,26 @@ function renderCroppedSidePreview() {
 function updatePriceUi() {
   const isPhoto = state.docType === 'photo';
   const effectiveColor = isPhoto ? 'color' : state.colorMode;
+  const photoPrices = state.pricing.photoPricesInr || { '4r_6': 30, '4r_12': 50, '4r_full': 50, 'full_a4': 120 };
+  const photoRate = Number(photoPrices[state.photoLayout] ?? 30);
   const rate = isPhoto
-    ? state.pricing.photoPriceInr
+    ? photoRate
     : (effectiveColor === 'color' ? state.pricing.colorPriceInr : state.pricing.bwPriceInr);
   const pages = state.directPdfFile ? state.directPdfPages : 1;
   const total = rate * state.copies * pages;
+
   el.rateBwLabel.textContent = `₹${state.pricing.bwPriceInr}`;
   el.rateColorLabel.textContent = `₹${state.pricing.colorPriceInr}`;
+  if (el.rate4r6Label) el.rate4r6Label.textContent = `₹${photoPrices['4r_6'] ?? 30}`;
+  if (el.rate4r12Label) el.rate4r12Label.textContent = `₹${photoPrices['4r_12'] ?? 50}`;
+  if (el.rate4rFullLabel) el.rate4rFullLabel.textContent = `₹${photoPrices['4r_full'] ?? 50}`;
+  if (el.rateA4FullLabel) el.rateA4FullLabel.textContent = `₹${photoPrices.full_a4 ?? 120}`;
+
   if (el.ratePhotoLabel) {
-    el.ratePhotoLabel.textContent = `₹${state.pricing.photoPriceInr}`;
+    const presetText = PHOTO_LAYOUT_LABELS[state.photoLayout] || '4R (102×152 mm)';
+    el.ratePhotoLabel.textContent = `${presetText} — ₹${photoRate} / sheet`;
   }
-  const modeLabel = isPhoto ? 'Colour Photo' : (effectiveColor === 'color' ? 'Colour' : 'B/W');
+  const modeLabel = isPhoto ? `${PHOTO_LAYOUT_LABELS[state.photoLayout] || 'Colour Photo'}` : (effectiveColor === 'color' ? 'Colour' : 'B/W');
   const copyWord = state.copies === 1 ? 'copy' : 'copies';
   const pageText = pages > 1 ? `${pages} pages × ` : '';
   el.priceBreakdown.textContent = `${pageText}${state.copies} ${copyWord} × ₹${rate} (${modeLabel})`;
@@ -311,13 +333,26 @@ function openStep3() {
     state.colorMode = 'color';
   }
   const effectiveColor = isPhoto ? 'color' : state.colorMode;
+  const paper = getPaperSpec(state.docType, state.photoLayout);
+  const is4R = !isPdf && paper.key === '4R';
 
   el.cardSizeFieldset.hidden = !isCard || isPdf;
   el.photoLayoutFieldset.hidden = !isPhoto || isPdf;
   if (el.colorModeFieldset) el.colorModeFieldset.hidden = isPhoto;
   if (el.photoColorLockNote) el.photoColorLockNote.hidden = !isPhoto;
   el.a4Sheet.hidden = isPdf;
+  el.a4Sheet.classList.toggle('is-4r-sheet', is4R);
   el.pdfDirectCard.hidden = !isPdf;
+
+  if (el.step3Heading && el.step3Sub) {
+    if (is4R) {
+      el.step3Heading.textContent = 'Final 4R Paper (102 × 152 mm) Preview';
+      el.step3Sub.textContent = 'Check karein — 4R (4 × 6 inch) photo paper par bilkul aisa colour print niklega';
+    } else {
+      el.step3Heading.textContent = 'Final A4 Preview & Print Settings';
+      el.step3Sub.textContent = 'Check karein — A4 white paper par bilkul aisa print niklega';
+    }
+  }
 
   if (isPdf) {
     el.pdfDirectName.textContent = state.directPdfFile.name;
@@ -341,7 +376,7 @@ async function fetchConfig() {
       state.pricing = {
         bwPriceInr: Number(cfg.bwPriceInr) || 10,
         colorPriceInr: Number(cfg.colorPriceInr) || 15,
-        photoPriceInr: Number(cfg.photoPriceInr) || 60,
+        photoPricesInr: cfg.photoPricesInr || { '4r_6': 30, '4r_12': 50, '4r_full': 50, 'full_a4': 120 },
         cafeName: cfg.cafeName || 'Sonu Net Point',
         contactAddress: cfg.contactAddress || 'Kinjer, Arwal, Bihar',
         contactPhone: cfg.contactPhone || '9801854128',
@@ -389,6 +424,8 @@ async function unlockPrintableDocument() {
   }
 
   if (state.confirmedSides.front) {
+    const paper = getPaperSpec(state.docType, state.photoLayout);
+    const is4R = paper.key === '4R';
     const printCanvas = document.createElement('canvas');
     renderA4Preview(
       printCanvas,
@@ -399,16 +436,27 @@ async function unlockPrintableDocument() {
         photoLayout: state.photoLayout,
         colorMode: state.docType === 'photo' ? 'color' : state.colorMode
       },
-      1654
+      is4R ? 1200 : 1654
     );
+
+    let styleEl = document.getElementById('dynamic-print-page-style');
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = 'dynamic-print-page-style';
+      document.head.appendChild(styleEl);
+    }
+    styleEl.textContent = is4R
+      ? '@media print { @page { size: 102mm 152mm; margin: 0; } }'
+      : '@media print { @page { size: A4 portrait; margin: 0; } }';
+
     const dataUrl = printCanvas.toDataURL('image/png');
     const copyCount = Math.max(1, Math.min(5, Number(state.copies) || 1));
     const imgs = [];
     for (let i = 0; i < copyCount; i++) {
       const img = document.createElement('img');
-      img.className = 'printable-a4-page';
+      img.className = is4R ? 'printable-4r-page' : 'printable-a4-page';
       img.src = dataUrl;
-      img.alt = `Printable A4 Document Page ${i + 1}`;
+      img.alt = `Printable ${paper.key} Document Page ${i + 1}`;
       el.printableDocPages.appendChild(img);
       imgs.push(img);
     }
@@ -417,7 +465,7 @@ async function unlockPrintableDocument() {
       imgs.map((img) => (typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve()))
     );
     void el.printableDocPages.offsetHeight;
-    return { kind: 'a4', imgs };
+    return { kind: is4R ? '4r' : 'a4', imgs };
   }
 
   return { kind: 'none' };
@@ -802,6 +850,9 @@ el.btnPayPrint.addEventListener('click', async () => {
     formData.append('copies', String(state.copies));
     formData.append('colorMode', effectiveColor);
     formData.append('sizeMode', state.sizeMode);
+    if (state.docType === 'photo') {
+      formData.append('photoLayout', state.photoLayout);
+    }
 
     const orderRes = await fetch('/api/orders', { method: 'POST', body: formData });
     const orderData = await orderRes.json();

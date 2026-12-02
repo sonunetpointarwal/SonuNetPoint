@@ -192,7 +192,10 @@ export class CafeDatabase {
     `);
     insert.run('bw_price_paise', String(config.defaultBwPricePaise), now);
     insert.run('color_price_paise', String(config.defaultColorPricePaise), now);
-    insert.run('photo_price_paise', String(config.defaultPhotoPricePaise || 6000), now);
+    insert.run('photo_4r_6_price_paise', String(config.photo4r6PricePaise || 3000), now);
+    insert.run('photo_4r_12_price_paise', String(config.photo4r12PricePaise || 5000), now);
+    insert.run('photo_4r_full_price_paise', String(config.photo4rFullPricePaise || 5000), now);
+    insert.run('photo_a4_full_price_paise', String(config.photoA4FullPricePaise || 12000), now);
     insert.run('cafe_name', String(config.cafeName), now);
     insert.run('site_tagline', String(config.siteTagline || 'Print • Form • Job Vacancy • Printout'), now);
     insert.run('contact_address', String(config.contactAddress || 'Kinjer, Arwal, Bihar'), now);
@@ -243,12 +246,15 @@ export class CafeDatabase {
     return {
       bwPricePaise: Number.parseInt(map.bw_price_paise || '500', 10),
       colorPricePaise: Number.parseInt(map.color_price_paise || '1500', 10),
-      photoPricePaise: Number.parseInt(map.photo_price_paise || '6000', 10),
+      photo4r6PricePaise: Number.parseInt(map.photo_4r_6_price_paise || '3000', 10),
+      photo4r12PricePaise: Number.parseInt(map.photo_4r_12_price_paise || '5000', 10),
+      photo4rFullPricePaise: Number.parseInt(map.photo_4r_full_price_paise || '5000', 10),
+      photoA4FullPricePaise: Number.parseInt(map.photo_a4_full_price_paise || '12000', 10),
       cafeName: map.cafe_name || 'Sonu Net Point'
     };
   }
 
-  updatePrices({ bwPricePaise, colorPricePaise, photoPricePaise, cafeName }) {
+  updatePrices({ bwPricePaise, colorPricePaise, cafeName }) {
     const now = new Date().toISOString();
     const upsert = this.db.prepare(`
       INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)
@@ -257,7 +263,6 @@ export class CafeDatabase {
     const tx = this.db.transaction(() => {
       if (bwPricePaise !== undefined) upsert.run('bw_price_paise', String(bwPricePaise), now);
       if (colorPricePaise !== undefined) upsert.run('color_price_paise', String(colorPricePaise), now);
-      if (photoPricePaise !== undefined) upsert.run('photo_price_paise', String(photoPricePaise), now);
       if (cafeName !== undefined) upsert.run('cafe_name', String(cafeName), now);
     });
     tx();
@@ -627,7 +632,10 @@ export class CafeDatabase {
     return {
       bwPricePaise: Number.parseInt(map.bw_price_paise || '500', 10),
       colorPricePaise: Number.parseInt(map.color_price_paise || '1500', 10),
-      photoPricePaise: Number.parseInt(map.photo_price_paise || '6000', 10),
+      photo4r6PricePaise: Number.parseInt(map.photo_4r_6_price_paise || '3000', 10),
+      photo4r12PricePaise: Number.parseInt(map.photo_4r_12_price_paise || '5000', 10),
+      photo4rFullPricePaise: Number.parseInt(map.photo_4r_full_price_paise || '5000', 10),
+      photoA4FullPricePaise: Number.parseInt(map.photo_a4_full_price_paise || '12000', 10),
       cafeName: map.cafe_name || 'Sonu Net Point',
       siteTagline: map.site_tagline || 'Print • Form • Job Vacancy • Printout',
       contactAddress: map.contact_address || 'Kinjer, Arwal, Bihar',
