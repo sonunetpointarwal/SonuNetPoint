@@ -895,96 +895,67 @@
   margin-top: 0.85rem;
 }
 
-/* Thermal / A4 Payment Receipt */
-.receipt-card {
-  max-width: 360px;
-  margin: 0 auto 1.25rem;
-  padding: 1rem 1.05rem;
-  background: #ffffff;
-  color: #111111;
-  border: 2px dashed #111111;
-  border-radius: 14px;
-  box-shadow: 0 4px 0 #111111;
+/* Unlocked Original A4 Printable Document Area */
+.printable-doc-panel {
+  margin: 0 0 1.25rem;
+  padding: 0.95rem;
+  border: var(--border);
+  border-radius: 16px;
+  background: var(--bg-cream);
 }
 
-.receipt-header {
-  text-align: center;
+.printable-doc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.85rem;
   padding-bottom: 0.75rem;
-  margin-bottom: 0.75rem;
-  border-bottom: 1.5px dashed #111111;
+  border-bottom: var(--border);
 }
 
-.receipt-store {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.receipt-addr {
-  margin: 0.2rem 0 0.5rem;
-  font-size: 0.8rem;
+.printable-doc-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.84rem;
   color: var(--ink-muted);
 }
 
-.receipt-status-badge {
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 999px;
-  border: 1.5px solid #111111;
-  background: #BCEFD0;
-  color: #064E3B;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 0.78rem;
-  letter-spacing: 0.05em;
-}
-
-.receipt-rows {
-  margin: 0;
-  padding: 0;
+.printable-doc-pages {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  font-size: 0.86rem;
+  align-items: center;
+  gap: 0.9rem;
 }
 
-.receipt-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem;
-  border-bottom: 1px dotted #D1D5DB;
-  padding-bottom: 0.35rem;
+.printable-a4-page {
+  width: min(100%, 420px);
+  aspect-ratio: 210 / 297;
+  display: block;
+  background: #ffffff;
+  border: var(--border);
+  border-radius: 6px;
+  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.14);
 }
 
-.receipt-row dt {
-  color: var(--ink-muted);
-  font-weight: 600;
-  flex-shrink: 0;
-}
-
-.receipt-row dd {
-  margin: 0;
-  font-weight: 700;
-  text-align: right;
-  word-break: break-all;
-}
-
-.receipt-foot {
-  margin: 0.75rem 0;
-  text-align: center;
-  font-size: 0.78rem;
-  color: var(--ink-muted);
+.printable-pdf-frame {
+  width: 100%;
+  min-height: 460px;
+  border: var(--border);
+  border-radius: 8px;
+  background: #ffffff;
 }
 
 @media print {
   @page {
-    margin: 6mm;
+    size: A4 portrait;
+    margin: 0;
   }
 
+  html,
   body {
+    margin: 0 !important;
+    padding: 0 !important;
     background: #ffffff !important;
     color: #000000 !important;
   }
@@ -1004,6 +975,7 @@
   .order-id-pill,
   #payment-panel,
   #live-status-panel,
+  .printable-doc-toolbar,
   .no-print {
     display: none !important;
   }
@@ -1012,32 +984,41 @@
   .page-shell,
   .print-portal-wrap,
   .app-main,
-  #step-4 {
+  #step-4:not([hidden]),
+  #printable-doc-panel:not([hidden]),
+  #printable-doc-pages {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
     margin: 0 !important;
     padding: 0 !important;
     border: none !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    max-width: 100% !important;
-  }
-
-  #payment-receipt:not([hidden]) {
-    display: block !important;
-    width: 100% !important;
-    max-width: 80mm !important;
-    margin: 0 auto !important;
-    padding: 10px !important;
-    border: 1px dashed #000000 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
     background: #ffffff !important;
-    color: #000000 !important;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
   }
 
-  .receipt-status-badge {
-    background: #ffffff !important;
-    color: #000000 !important;
-    border: 1px solid #000000 !important;
+  #printable-doc-panel[hidden] {
+    display: none !important;
+  }
+
+  .printable-a4-page {
+    display: block !important;
+    width: 210mm !important;
+    height: 297mm !important;
+    max-width: 210mm !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    object-fit: contain !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .printable-a4-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
   }
 }

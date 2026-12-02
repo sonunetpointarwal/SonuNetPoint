@@ -239,7 +239,7 @@ export function createApp(config, options = {}) {
       ...baseCspDirectives,
       scriptSrc: ["'self'", "'unsafe-eval'", "'wasm-unsafe-eval'", 'https://checkout.razorpay.com', 'https://*.razorpay.com'],
       styleSrc: [...fontStyleHosts, "'unsafe-inline'"],
-      frameSrc: ["'self'", 'https://api.razorpay.com', 'https://checkout.razorpay.com', 'https://*.razorpay.com'],
+      frameSrc: ["'self'", 'blob:', 'https://api.razorpay.com', 'https://checkout.razorpay.com', 'https://*.razorpay.com'],
       connectSrc: ["'self'", 'https://api.razorpay.com', 'https://lumberjack.razorpay.com', 'https://checkout.razorpay.com', 'https://*.razorpay.com']
     }
   });

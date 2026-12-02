@@ -138,11 +138,12 @@ function drawFitted(ctx, imgCanvas, box) {
 }
 
 /**
- * Renders the visual A4 preview onto the preview canvas.
+ * Renders the visual A4 preview onto a canvas (supports custom width for high-DPI printing).
  */
-export function renderA4Preview(previewCanvas, sides, options) {
-  const previewW = 630;
+export function renderA4Preview(previewCanvas, sides, options, targetWidth = 630) {
+  const previewW = Math.max(300, Math.round(Number(targetWidth) || 630));
   const previewH = Math.round(previewW * (29.7 / 21.0));
+  const lineScale = previewW / 630;
   previewCanvas.width = previewW;
   previewCanvas.height = previewH;
 
@@ -180,7 +181,7 @@ export function renderA4Preview(previewCanvas, sides, options) {
       ctx.save();
       ctx.filter = 'none';
       ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = Math.max(1.2, 1.2 * lineScale);
       ctx.strokeRect(placed.x, placed.y, placed.w, placed.h);
       ctx.restore();
     }
@@ -196,8 +197,8 @@ export function renderA4Preview(previewCanvas, sides, options) {
     ctx.save();
     ctx.filter = 'none';
     ctx.strokeStyle = '#475569';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = Math.max(1, 1 * lineScale);
+    ctx.setLineDash([4 * lineScale, 3 * lineScale]);
     ctx.beginPath();
     ctx.moveTo(midX, yTop);
     ctx.lineTo(midX, yBot);

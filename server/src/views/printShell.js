@@ -303,26 +303,18 @@ export function renderPrintPageBody({ siteSettings }) {
           <p id="waiting-note" class="waiting-note">💳 Razorpay UPI App / QR Scan window khulega...</p>
         </div>
 
-        <article id="payment-receipt" class="receipt-card" hidden aria-live="polite" aria-label="Payment Receipt">
-          <header class="receipt-header">
-            <h3 id="receipt-store-name" class="receipt-store">${escapeHtml(siteSettings.cafeName || 'Sonu Net Point')}</h3>
-            <p id="receipt-store-addr" class="receipt-addr">${escapeHtml(siteSettings.contactAddress || 'Kinjer, Arwal, Bihar')}</p>
-            <span class="receipt-status-badge">PAID VIA UPI</span>
-          </header>
-
-          <dl class="receipt-rows">
-            <div class="receipt-row"><dt>Order ID</dt><dd id="receipt-order-id">-</dd></div>
-            <div class="receipt-row"><dt>Payment ID</dt><dd id="receipt-payment-id">-</dd></div>
-            <div class="receipt-row"><dt>Paid Amount</dt><dd id="receipt-amount">₹0.00</dd></div>
-            <div class="receipt-row"><dt>Date / Time</dt><dd id="receipt-datetime">-</dd></div>
-            <div class="receipt-row"><dt>Print Summary</dt><dd id="receipt-details">-</dd></div>
-          </dl>
-
-          <p class="receipt-foot">Thank you for visiting <span id="receipt-foot-store">${escapeHtml(siteSettings.cafeName || 'Sonu Net Point')}</span></p>
-          <button type="button" id="btn-print-receipt" class="btn btn-secondary btn-sm btn-full no-print">
-            🖨️ Print Receipt Again
-          </button>
-        </article>
+        <div id="printable-doc-panel" class="printable-doc-panel" hidden aria-live="polite">
+          <div class="printable-doc-toolbar no-print">
+            <div>
+              <strong>✅ Payment Verified — Document Ready for Print</strong>
+              <p class="printable-doc-sub">Neeche aapka original A4 print layout hai.</p>
+            </div>
+            <button type="button" id="btn-print-document" class="btn btn-primary btn-sm">
+              🖨️ Print Document Again
+            </button>
+          </div>
+          <div id="printable-doc-pages" class="printable-doc-pages"></div>
+        </div>
 
         <div id="live-status-panel" class="live-status-panel" hidden>
           <ol class="status-timeline" id="status-timeline">

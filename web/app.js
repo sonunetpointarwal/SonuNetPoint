@@ -46,6 +46,7 @@ const state = {
   orderId: null,
   orderMeta: null,
   razorpayOrder: null,
+  paidBlobUrl: null,
   pollTimer: null,
   webcamStream: null
 };
@@ -108,16 +109,9 @@ const el = {
   payAmountDisplay: document.getElementById('pay-amount-display'),
   btnRazorpayOpen: document.getElementById('btn-razorpay-open'),
   waitingNote: document.getElementById('waiting-note'),
-  paymentReceipt: document.getElementById('payment-receipt'),
-  receiptStoreName: document.getElementById('receipt-store-name'),
-  receiptStoreAddr: document.getElementById('receipt-store-addr'),
-  receiptOrderId: document.getElementById('receipt-order-id'),
-  receiptPaymentId: document.getElementById('receipt-payment-id'),
-  receiptAmount: document.getElementById('receipt-amount'),
-  receiptDatetime: document.getElementById('receipt-datetime'),
-  receiptDetails: document.getElementById('receipt-details'),
-  receiptFootStore: document.getElementById('receipt-foot-store'),
-  btnPrintReceipt: document.getElementById('btn-print-receipt'),
+  printableDocPanel: document.getElementById('printable-doc-panel'),
+  printableDocPages: document.getElementById('printable-doc-pages'),
+  btnPrintDocument: document.getElementById('btn-print-document'),
   liveStatusPanel: document.getElementById('live-status-panel'),
   statusTimelineItems: Array.from(document.querySelectorAll('#status-timeline li')),
   terminalMessage: document.getElementById('terminal-message'),
@@ -345,37 +339,88 @@ async function fetchConfig() {
   }
 }
 
-function formatReceiptDateTime(isoOrDate) {
-  const dt = isoOrDate ? new Date(isoOrDate) : new Date();
-  if (Number.isNaN(dt.getTime())) return String(isoOrDate || '');
-  return dt.toLocaleString('en-IN', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: true
-  });
+function clearUnlockedDocument() {
+  if (state.paidBlobUrl) {
+    URL.revokeObjectURL(state.paidBlobUrl);
+    state.paidBlobUrl = null;
+  }
+  el.printableDocPages.innerHTML = '';
+  el.printableDocPanel.hidden = true;
 }
 
-function renderReceipt({ orderId, paymentId, amountStr, amountPaise, paidAt, docType, copies, colorMode }) {
-  const storeName = 'Sonu Net Point';
-  const rupeesText = amountStr !== undefined && amountStr !== null
-    ? Number(amountStr).toFixed(2)
-    : ((Number(amountPaise) || 0) / 100).toFixed(2);
-  const modeText = colorMode === 'color' ? 'Colour' : 'B/W';
-  const docLabel = DOC_LABELS[docType] || docType || 'Document';
+async function unlockPrintableDocument() {
+  clearUnlockedDocument();
 
-  el.receiptStoreName.textContent = storeName;
-  el.receiptStoreAddr.textContent = state.pricing.contactAddress || 'Kinjer, Arwal, Bihar';
-  el.receiptOrderId.textContent = orderId || '-';
-  el.receiptPaymentId.textContent = paymentId || '-';
-  el.receiptAmount.textContent = `₹${rupeesText}`;
-  el.receiptDatetime.textContent = formatReceiptDateTime(paidAt);
-  el.receiptDetails.textContent = `${docLabel} • ${copies || 1}x (${modeText})`;
-  el.receiptFootStore.textContent = storeName;
-  el.paymentReceipt.hidden = false;
+  if (state.directPdfFile) {
+    const blobUrl = URL.createObjectURL(state.directPdfFile);
+    state.paidBlobUrl = blobUrl;
+    const frame = document.createElement('iframe');
+    frame.id = 'printable-pdf-frame';
+    frame.className = 'printable-pdf-frame';
+    frame.title = 'Printable PDF Document';
+    const loadPromise = new Promise((resolve) => {
+      frame.addEventListener('load', () => resolve(), { once: true });
+    });
+    frame.src = blobUrl;
+    el.printableDocPages.appendChild(frame);
+    el.printableDocPanel.hidden = false;
+    await Promise.race([loadPromise, new Promise((r) => setTimeout(r, 1200))]);
+    return { kind: 'pdf', frame, blobUrl };
+  }
+
+  if (state.confirmedSides.front) {
+    const printCanvas = document.createElement('canvas');
+    renderA4Preview(
+      printCanvas,
+      state.confirmedSides,
+      {
+        docType: state.docType,
+        sizeMode: state.sizeMode,
+        photoLayout: state.photoLayout,
+        colorMode: state.colorMode
+      },
+      1654
+    );
+    const dataUrl = printCanvas.toDataURL('image/png');
+    const copyCount = Math.max(1, Math.min(5, Number(state.copies) || 1));
+    const imgs = [];
+    for (let i = 0; i < copyCount; i++) {
+      const img = document.createElement('img');
+      img.className = 'printable-a4-page';
+      img.src = dataUrl;
+      img.alt = `Printable A4 Document Page ${i + 1}`;
+      el.printableDocPages.appendChild(img);
+      imgs.push(img);
+    }
+    el.printableDocPanel.hidden = false;
+    await Promise.all(
+      imgs.map((img) => (typeof img.decode === 'function' ? img.decode().catch(() => {}) : Promise.resolve()))
+    );
+    void el.printableDocPages.offsetHeight;
+    return { kind: 'a4', imgs };
+  }
+
+  return { kind: 'none' };
+}
+
+function triggerOriginalDocumentPrint(docHandle) {
+  if (docHandle && docHandle.kind === 'pdf' && docHandle.frame) {
+    try {
+      if (docHandle.frame.contentWindow && typeof docHandle.frame.contentWindow.print === 'function') {
+        docHandle.frame.contentWindow.focus();
+        docHandle.frame.contentWindow.print();
+        return;
+      }
+    } catch {}
+    if (docHandle.blobUrl) {
+      window.open(docHandle.blobUrl, '_blank', 'noopener,noreferrer');
+    }
+    return;
+  }
+
+  if (typeof window.print === 'function') {
+    window.print();
+  }
 }
 
 async function openRazorpayCheckout(orderData) {
@@ -458,25 +503,11 @@ async function openRazorpayCheckout(orderData) {
           throw new Error(verifyData.error || 'Payment verify karne mein error');
         }
 
-        renderReceipt({
-          orderId: verifyData.orderId || orderData.orderId,
-          paymentId: response.razorpay_payment_id,
-          amountStr: verifyData.amount || orderData.amount,
-          amountPaise: verifyData.amountPaise || rzpOrder.amount,
-          paidAt: verifyData.paidAt || new Date().toISOString(),
-          docType: orderData.docType || state.docType,
-          copies: orderData.copies || state.copies,
-          colorMode: orderData.colorMode || state.colorMode
-        });
-
+        const docHandle = await unlockPrintableDocument();
         updateTimelineUI({ status: verifyData.status || 'paid' });
         startStatusPolling(orderData.orderId);
-        announce('UPI payment verified. Printing receipt.');
-
-        void el.paymentReceipt.offsetHeight;
-        if (typeof window.print === 'function') {
-          window.print();
-        }
+        announce('UPI payment verified. Printing your A4 document.');
+        triggerOriginalDocumentPrint(docHandle);
       } catch (err) {
         if (el.waitingNote) {
           el.waitingNote.textContent = `⚠️ ${err.message || 'Payment verification failed.'}`;
@@ -757,7 +788,7 @@ el.btnPayPrint.addEventListener('click', async () => {
     el.payAmountDisplay.textContent = `₹${Number(orderData.amount).toFixed(2)}`;
     el.btnRazorpayOpen.textContent = `💳 Pay ₹${Number(orderData.amount).toFixed(0)} via Razorpay UPI / QR`;
     el.btnRazorpayOpen.hidden = false;
-    el.paymentReceipt.hidden = true;
+    clearUnlockedDocument();
     el.terminalMessage.hidden = true;
     el.btnNewPrint.hidden = true;
     el.paymentPanel.hidden = false;
@@ -802,10 +833,13 @@ el.btnRazorpayOpen.addEventListener('click', async () => {
   }
 });
 
-el.btnPrintReceipt.addEventListener('click', () => {
-  if (typeof window.print === 'function') {
-    window.print();
+el.btnPrintDocument.addEventListener('click', () => {
+  const frame = document.getElementById('printable-pdf-frame');
+  if (frame || state.paidBlobUrl) {
+    triggerOriginalDocumentPrint({ kind: 'pdf', frame, blobUrl: state.paidBlobUrl });
+    return;
   }
+  triggerOriginalDocumentPrint({ kind: 'a4' });
 });
 
 el.btnNewPrint.addEventListener('click', () => {
@@ -813,7 +847,7 @@ el.btnNewPrint.addEventListener('click', () => {
   state.orderId = null;
   state.orderMeta = null;
   state.razorpayOrder = null;
-  el.paymentReceipt.hidden = true;
+  clearUnlockedDocument();
   state.rawCanvases = { front: null, back: null };
   state.corners = { front: null, back: null };
   state.croppedBase = { front: null, back: null };
@@ -843,20 +877,7 @@ async function resumeOrderFromQuery() {
     el.payAmountDisplay.textContent = `₹${Number(data.amount).toFixed(2)}`;
     el.btnRazorpayOpen.textContent = `💳 Pay ₹${Number(data.amount).toFixed(0)} via Razorpay UPI / QR`;
     el.btnRazorpayOpen.hidden = data.status !== 'unpaid';
-    if (data.paymentStatus === 'PAID_VIA_UPI' || (data.paymentId && String(data.paymentId).startsWith('pay_'))) {
-      renderReceipt({
-        orderId: data.orderId,
-        paymentId: data.paymentId,
-        amountStr: data.amount,
-        amountPaise: data.amountPaise,
-        paidAt: data.paidAt || data.createdAt,
-        docType: data.docType,
-        copies: data.copies,
-        colorMode: data.colorMode
-      });
-    } else {
-      el.paymentReceipt.hidden = true;
-    }
+    clearUnlockedDocument();
     goToStep(4);
     updateTimelineUI(data);
     if (!['deleted', 'expired', 'failed'].includes(data.status)) {

@@ -79,16 +79,21 @@ test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /pr
     assert.equal(cfgJson.colorPriceInr, 15);
     assert.equal(cfgJson.razorpayKeySecret, undefined);
 
-    // 2. /print page loads checkout.razorpay.com + includes receipt container + sets CSP
+    // 2. /print page loads checkout.razorpay.com + includes original printable document container + sets CSP
     const printRes = await fetch(`${baseUrl}/print`, { headers: httpsHeaders });
     assert.equal(printRes.status, 200);
     const cspHeader = printRes.headers.get('content-security-policy') || '';
     assert.match(cspHeader, /checkout\.razorpay\.com/);
+    assert.match(cspHeader, /frame-src[^;]*blob:/);
     const printHtml = await printRes.text();
     assert.match(printHtml, /<script src="https:\/\/checkout\.razorpay\.com\/v1\/checkout\.js"><\/script>/);
-    assert.match(printHtml, /id="payment-receipt"/);
-    assert.match(printHtml, /PAID VIA UPI/);
-    assert.doesNotMatch(printHtml, /id="mock-pay-panel"|id="btn-youpi-checkout"|id="btn-upi-intent"|id="upi-qr-box"/);
+    assert.match(printHtml, /id="printable-doc-panel"/);
+    assert.match(printHtml, /id="printable-doc-pages"/);
+    assert.match(printHtml, /id="btn-print-document"/);
+    assert.doesNotMatch(
+      printHtml,
+      /id="payment-receipt"|PAID VIA UPI|id="mock-pay-panel"|id="btn-youpi-checkout"|id="btn-upi-intent"|id="upi-qr-box"/
+    );
 
     // 3. Create print order (1 copy B/W = ₹10.00 = 1000 paise)
     const form = new FormData();
