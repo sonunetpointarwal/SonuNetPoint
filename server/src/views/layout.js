@@ -194,9 +194,9 @@ export function renderHeader({ siteSettings, navCategories = [], activePath = '/
 
     <!-- Mobile quick bar for instant 1-tap access -->
     <div class="mobile-quick-strip" aria-label="Quick links">
+      <button type="button" class="quick-chip quick-chip-install" data-install-app hidden>📲 Install App</button>
       ${navLinks.map((item) => `<a href="${escapeHtml(item.href)}" class="quick-chip" ${isCurrent(item.href) ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`).join('')}
       <a href="/print" class="quick-chip quick-chip-orange" ${activePath.startsWith('/print') ? 'aria-current="page"' : ''}>Print Service</a>
-      <button type="button" class="quick-chip quick-chip-install" data-install-app hidden>📲 Install App</button>
     </div>
   </header>
 

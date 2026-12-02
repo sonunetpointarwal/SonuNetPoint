@@ -1911,11 +1911,18 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
 }
 
 .btn-install-app {
+  display: none;
   background: var(--yellow);
   color: var(--ink);
   padding: 0.36rem 0.72rem;
   font-size: 0.8rem;
   white-space: nowrap;
+}
+
+@media (min-width: 1020px) {
+  .btn-install-app:not([hidden]) {
+    display: inline-flex;
+  }
 }
 
 .btn-install-app:hover {
