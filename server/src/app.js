@@ -156,6 +156,17 @@ export function createApp(config, options = {}) {
 
   // Shared public assets & uploaded post thumbnails (NEVER tmp_uploads!)
   app.use('/web/assets', express.static(path.join(webDir, 'assets')));
+  app.get('/manifest.webmanifest', (req, res) => {
+    res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.sendFile(path.join(webDir, 'assets', 'manifest.webmanifest'));
+  });
+  app.get('/sw.js', (req, res) => {
+    res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+    res.setHeader('Service-Worker-Allowed', '/');
+    res.setHeader('Cache-Control', 'no-cache');
+    return res.sendFile(path.join(webDir, 'assets', 'sw.js'));
+  });
   app.get('/favicon.ico', (req, res) => {
     const customLogo = path.join(webDir, 'assets', 'logo.png');
     if (fs.existsSync(customLogo)) {

@@ -174,6 +174,10 @@ export function renderHeader({ siteSettings, navCategories = [], activePath = '/
       </nav>
 
       <div class="header-actions">
+        <button type="button" class="btn-pill btn-install-app" data-install-app hidden aria-label="Install Sonu Net Point App">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>Install App</span>
+        </button>
         <a href="/search" class="icon-btn" aria-label="Search updates" ${activePath.startsWith('/search') ? 'aria-current="page"' : ''}>
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         </a>
@@ -192,8 +196,22 @@ export function renderHeader({ siteSettings, navCategories = [], activePath = '/
     <div class="mobile-quick-strip" aria-label="Quick links">
       ${navLinks.map((item) => `<a href="${escapeHtml(item.href)}" class="quick-chip" ${isCurrent(item.href) ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a>`).join('')}
       <a href="/print" class="quick-chip quick-chip-orange" ${activePath.startsWith('/print') ? 'aria-current="page"' : ''}>Print Service</a>
+      <button type="button" class="quick-chip quick-chip-install" data-install-app hidden>📲 Install App</button>
     </div>
   </header>
+
+  <dialog id="pwa-ios-dialog" class="pwa-ios-dialog" aria-labelledby="pwa-ios-title">
+    <div class="pwa-ios-card">
+      <h2 id="pwa-ios-title">Home Screen par Add Karein</h2>
+      <p>iPhone / iPad mein app install karne ke liye:</p>
+      <ol>
+        <li>Safari ke neeche <strong>Share</strong> icon (⬆️) par tap karein.</li>
+        <li>Neeche scroll karke <strong>Add to Home Screen</strong> chunein.</li>
+        <li>Upar right mein <strong>Add</strong> par tap karein.</li>
+      </ol>
+      <button type="button" class="btn-pill btn-orange pwa-ios-close" id="pwa-ios-close">Samajh Gaya</button>
+    </div>
+  </dialog>
 
   <dialog class="Drawer" id="site-drawer" aria-label="Mobile menu">
     <div class="Drawer-scroller">
@@ -214,6 +232,7 @@ export function renderHeader({ siteSettings, navCategories = [], activePath = '/
         <ul class="drawer-links">
           ${navLinks.map((item) => `<li><a href="${escapeHtml(item.href)}" ${isCurrent(item.href) ? 'aria-current="page"' : ''}>${escapeHtml(item.label)}</a></li>`).join('')}
           <li><a href="/print" class="drawer-print-link" ${activePath.startsWith('/print') ? 'aria-current="page"' : ''}>🖨️ Print Service (QR &amp; UPI)</a></li>
+          <li class="drawer-install-item" data-install-wrap hidden><button type="button" class="drawer-install-btn" data-install-app>📲 Install App (Add to Home)</button></li>
         </ul>
         <div class="drawer-meta">
           <p>${escapeHtml(siteSettings.contactAddress)}</p>
@@ -335,7 +354,12 @@ export function renderDocument({
   ${googleSiteVerification ? `<meta name="google-site-verification" content="${escapeHtml(googleSiteVerification)}">` : ''}
   ${canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}">` : ''}
   <link rel="icon" href="/favicon.ico">
-  <link rel="apple-touch-icon" href="/web/assets/logo.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="theme-color" content="#EB7B26">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Sonu Net Point">
+  <link rel="apple-touch-icon" href="/web/assets/icon-192.png">
   <meta property="og:site_name" content="${escapeHtml(siteSettings.cafeName)} (sonunetpoint)">
   <meta property="og:locale" content="en_IN">
   <meta property="og:title" content="${escapeHtml(fullTitle)}">

@@ -54,6 +54,19 @@ test('Public portal empty-state UI, hidden admin isolation, CMS workflow, XSS sa
     assert.ok(homeHtml.includes('/print'));
     assert.equal(homeHtml.includes(config.adminPath), false, 'Public HTML must NEVER leak secret admin path');
     assert.equal(homeHtml.includes('ad-slot-shell'), false, 'Disabled/empty AdSlots must stay hidden from DOM');
+    assert.ok(homeHtml.includes('rel="manifest" href="/manifest.webmanifest"'));
+    assert.ok(homeHtml.includes('data-install-app'));
+
+    // 1b. PWA manifest and service worker endpoints
+    const manifestRes = await fetch(`${baseUrl}/manifest.webmanifest`);
+    assert.equal(manifestRes.status, 200);
+    const manifestJson = await manifestRes.json();
+    assert.equal(manifestJson.display, 'standalone');
+    assert.equal(manifestJson.icons.length, 2);
+
+    const swRes = await fetch(`${baseUrl}/sw.js`);
+    assert.equal(swRes.status, 200);
+    assert.equal(swRes.headers.get('service-worker-allowed'), '/');
 
     // 2. /print mounts cleanly inside shared layout without ads and with OpenCV WASM CSP
     const printRes = await fetch(`${baseUrl}/print`);

@@ -1903,3 +1903,85 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
 .not-found-card h1 {
   margin: 0.85rem 0 0.5rem;
 }
+
+/* ==================== PWA Install App & iOS Guide ==================== */
+[data-install-app][hidden],
+[data-install-wrap][hidden] {
+  display: none !important;
+}
+
+.btn-install-app {
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 0.36rem 0.72rem;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.btn-install-app:hover {
+  background: var(--orange);
+}
+
+.quick-chip-install {
+  background: var(--yellow);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.drawer-install-btn {
+  width: 100%;
+  text-align: left;
+  padding: 0.75rem 0.9rem;
+  border-radius: 12px;
+  border: var(--border);
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.pwa-ios-dialog {
+  border: none;
+  padding: 0;
+  background: transparent;
+  max-width: min(92vw, 400px);
+  width: 100%;
+}
+
+.pwa-ios-dialog::backdrop {
+  background: rgba(17, 17, 17, 0.55);
+}
+
+.pwa-ios-card {
+  background: var(--surface);
+  border: var(--border);
+  border-radius: 18px;
+  padding: 1.25rem;
+  box-shadow: var(--shadow-flat);
+}
+
+.pwa-ios-card h2 {
+  margin: 0 0 0.45rem;
+  font-size: 1.15rem;
+}
+
+.pwa-ios-card p {
+  margin: 0 0 0.6rem;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.pwa-ios-card ol {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.pwa-ios-close {
+  width: 100%;
+  justify-content: center;
+}

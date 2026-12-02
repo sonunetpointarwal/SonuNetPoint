@@ -1,0 +1,25 @@
+{
+  "name": "Sonu Net Point",
+  "short_name": "Sonu Net Point",
+  "description": "Sarkari Yojana, Online Form, Admit Card, Result aur Instant QR Print Service - Arwal",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FAF6EA",
+  "theme_color": "#EB7B26",
+  "icons": [
+    {
+      "src": "/web/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/web/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

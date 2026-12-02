@@ -162,3 +162,76 @@ document.querySelectorAll('[data-close-sticky-ad]').forEach((btn) => {
     btn.closest('[data-ad-slot]')?.remove();
   });
 });
+
+// PWA Service Worker registration & Add-to-Home / Install App prompt
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+  });
+}
+
+(function initPwaInstall() {
+  const installBtns = Array.from(document.querySelectorAll('[data-install-app]'));
+  const installWraps = Array.from(document.querySelectorAll('[data-install-wrap]'));
+  const iosDialog = document.getElementById('pwa-ios-dialog');
+  const iosCloseBtn = document.getElementById('pwa-ios-close');
+  if (!installBtns.length) return;
+
+  const isStandalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  const ua = window.navigator.userAgent || '';
+  const isIos = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
+  let deferredPrompt = null;
+
+  function showInstallControls() {
+    installBtns.forEach((btn) => { btn.hidden = false; });
+    installWraps.forEach((el) => { el.hidden = false; });
+  }
+
+  function hideInstallControls() {
+    installBtns.forEach((btn) => { btn.hidden = true; });
+    installWraps.forEach((el) => { el.hidden = true; });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    showInstallControls();
+  });
+
+  if (isIos) {
+    showInstallControls();
+  }
+
+  installBtns.forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const choice = await deferredPrompt.userChoice.catch(() => null);
+        deferredPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          hideInstallControls();
+        }
+        return;
+      }
+      if (isIos && iosDialog && typeof iosDialog.showModal === 'function') {
+        iosDialog.showModal();
+      }
+    });
+  });
+
+  if (iosCloseBtn && iosDialog) {
+    iosCloseBtn.addEventListener('click', () => iosDialog.close());
+    iosDialog.addEventListener('click', (e) => {
+      if (e.target === iosDialog) iosDialog.close();
+    });
+  }
+
+  window.addEventListener('appinstalled', () => {
+    deferredPrompt = null;
+    hideInstallControls();
+  });
+})();
