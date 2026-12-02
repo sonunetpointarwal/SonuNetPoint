@@ -18,6 +18,8 @@ const DEFAULT_PHOTO_PRICES_PAISE = Object.freeze({
   'full_a4': 12000
 });
 
+export const MAX_COPIES = 50;
+
 export function calculateOrderAmountPaise({
   docType = '',
   photoLayout = '4r_6',
@@ -30,8 +32,8 @@ export function calculateOrderAmountPaise({
 }) {
   const cleanCopies = Number.parseInt(copies, 10);
   const cleanPages = Number.parseInt(pages, 10);
-  if (!Number.isInteger(cleanCopies) || cleanCopies < 1 || cleanCopies > 5) {
-    throw new Error('Copies must be between 1 and 5.');
+  if (!Number.isInteger(cleanCopies) || cleanCopies < 1 || cleanCopies > MAX_COPIES) {
+    throw new Error(`Copies must be between 1 and ${MAX_COPIES}.`);
   }
   if (!Number.isInteger(cleanPages) || cleanPages < 1 || cleanPages > 50) {
     throw new Error('Document pages must be between 1 and 50.');

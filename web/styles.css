@@ -656,7 +656,7 @@
 
 .copies-group {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(76px, 1.35fr);
   gap: 0.45rem;
 }
 
@@ -684,6 +684,54 @@
 .copy-pill input:focus-visible + span {
   outline: 3px solid var(--orange);
   outline-offset: 2px;
+}
+
+.copy-plus-slot {
+  display: flex;
+  align-items: stretch;
+  min-block-size: 46px;
+  border-radius: 12px;
+  border: var(--border);
+  background: var(--surface);
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.copy-plus-slot.active {
+  background: var(--orange);
+  box-shadow: 0 2px 0 var(--ink);
+}
+
+.copy-step-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-block-size: 44px;
+  padding: 0 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.copy-step-btn:hover {
+  background: rgba(17, 17, 17, 0.08);
+}
+
+.copy-custom-val {
+  min-width: 1.5rem;
+  padding: 0 0.15rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.96rem;
+  font-weight: 700;
 }
 
 .price-summary {

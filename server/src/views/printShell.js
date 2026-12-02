@@ -246,13 +246,17 @@ export function renderPrintPageBody({ siteSettings }) {
         </fieldset>
 
         <fieldset class="option-fieldset">
-          <legend>Kitni Copies Chahiye? (Copies: 1–5)</legend>
+          <legend>Kitni Copies Chahiye?</legend>
           <div class="copies-group" id="copies-group">
             <label class="copy-pill"><input type="radio" name="copies" value="1" checked class="visually-hidden"><span>1</span></label>
             <label class="copy-pill"><input type="radio" name="copies" value="2" class="visually-hidden"><span>2</span></label>
             <label class="copy-pill"><input type="radio" name="copies" value="3" class="visually-hidden"><span>3</span></label>
             <label class="copy-pill"><input type="radio" name="copies" value="4" class="visually-hidden"><span>4</span></label>
-            <label class="copy-pill"><input type="radio" name="copies" value="5" class="visually-hidden"><span>5</span></label>
+            <div class="copy-plus-slot" id="copy-plus-slot">
+              <button type="button" id="btn-copy-minus" class="copy-step-btn" hidden aria-label="Decrease copies">−</button>
+              <span id="copy-custom-val" class="copy-custom-val" hidden>5</span>
+              <button type="button" id="btn-copy-plus" class="copy-step-btn copy-plus-trigger" aria-label="Add 5 or more copies">+</button>
+            </div>
           </div>
         </fieldset>
 

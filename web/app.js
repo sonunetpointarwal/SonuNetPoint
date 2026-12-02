@@ -117,6 +117,10 @@ const el = {
   rate4r12Label: document.getElementById('rate-4r-12-label'),
   rate4rFullLabel: document.getElementById('rate-4r-full-label'),
   rateA4FullLabel: document.getElementById('rate-a4-full-label'),
+  copyPlusSlot: document.getElementById('copy-plus-slot'),
+  copyCustomVal: document.getElementById('copy-custom-val'),
+  btnCopyMinus: document.getElementById('btn-copy-minus'),
+  btnCopyPlus: document.getElementById('btn-copy-plus'),
   priceBreakdown: document.getElementById('price-breakdown'),
   priceTotal: document.getElementById('price-total'),
   uploadError: document.getElementById('upload-error'),
@@ -450,7 +454,7 @@ async function unlockPrintableDocument() {
       : '@media print { @page { size: A4 portrait; margin: 0; } }';
 
     const dataUrl = printCanvas.toDataURL('image/png');
-    const copyCount = Math.max(1, Math.min(5, Number(state.copies) || 1));
+    const copyCount = Math.max(1, Math.min(50, Number(state.copies) || 1));
     const imgs = [];
     for (let i = 0; i < copyCount; i++) {
       const img = document.createElement('img');
@@ -807,12 +811,49 @@ document.querySelectorAll('input[name="photoLayout"]').forEach((r) => {
   });
 });
 
+function syncCopiesUi() {
+  const copies = Math.max(1, Math.min(50, Number(state.copies) || 1));
+  state.copies = copies;
+  const isCustom = copies >= 5;
+  document.querySelectorAll('input[name="copies"]').forEach((r) => {
+    r.checked = !isCustom && Number(r.value) === copies;
+  });
+  if (el.copyPlusSlot) {
+    el.copyPlusSlot.classList.toggle('active', isCustom);
+  }
+  if (el.btnCopyMinus) {
+    el.btnCopyMinus.hidden = !isCustom;
+  }
+  if (el.copyCustomVal) {
+    el.copyCustomVal.hidden = !isCustom;
+    el.copyCustomVal.textContent = String(copies);
+  }
+  if (el.btnCopyPlus) {
+    el.btnCopyPlus.disabled = copies >= 50;
+  }
+  updatePriceUi();
+}
+
 document.querySelectorAll('input[name="copies"]').forEach((r) => {
   r.addEventListener('change', (e) => {
     state.copies = Number(e.target.value);
-    updatePriceUi();
+    syncCopiesUi();
   });
 });
+
+if (el.btnCopyPlus) {
+  el.btnCopyPlus.addEventListener('click', () => {
+    state.copies = state.copies < 5 ? 5 : Math.min(50, state.copies + 1);
+    syncCopiesUi();
+  });
+}
+
+if (el.btnCopyMinus) {
+  el.btnCopyMinus.addEventListener('click', () => {
+    state.copies = Math.max(1, state.copies - 1);
+    syncCopiesUi();
+  });
+}
 
 document.querySelectorAll('input[name="colorMode"]').forEach((r) => {
   r.addEventListener('change', (e) => {
@@ -934,6 +975,8 @@ el.btnNewPrint.addEventListener('click', () => {
   state.confirmedSides = { front: null, back: null };
   state.directPdfFile = null;
   state.directPdfPages = 1;
+  state.copies = 1;
+  syncCopiesUi();
   try {
     const cleanUrl = new URL(window.location.href);
     cleanUrl.searchParams.delete('orderId');

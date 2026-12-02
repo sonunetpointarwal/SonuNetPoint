@@ -101,6 +101,9 @@ test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /pr
     }
     assert.doesNotMatch(printHtml, /passport_1|passport_30|postcard_1/);
     assert.match(printHtml, /id="photo-color-lock-note"/);
+    assert.match(printHtml, /id="btn-copy-plus"/);
+    assert.match(printHtml, /id="btn-copy-minus"/);
+    assert.match(printHtml, /id="copy-custom-val"/);
     assert.doesNotMatch(
       printHtml,
       /id="payment-receipt"|PAID VIA UPI|id="mock-pay-panel"|id="btn-youpi-checkout"|id="btn-upi-intent"|id="upi-qr-box"/
@@ -133,7 +136,23 @@ test('Razorpay /api/create-order, HMAC /api/verify-payment, idempotency, and /pr
       assert.equal(photoOrder.photoLayout, exp.layout);
     }
 
-    // 3. Create print order (1 copy B/W = ₹10.00 = 1000 paise)
+    // 3. Create print order with 7 copies (7 * ₹10.00 B/W = ₹70.00 = 7000 paise)
+    const multiCopyForm = new FormData();
+    multiCopyForm.append('file', new Blob([await makePdfBuf()], { type: 'application/pdf' }), 'multi.pdf');
+    multiCopyForm.append('docType', 'aadhaar');
+    multiCopyForm.append('copies', '7');
+    multiCopyForm.append('colorMode', 'bw');
+    const multiRes = await fetch(`${baseUrl}/api/orders`, {
+      method: 'POST',
+      headers: httpsHeaders,
+      body: multiCopyForm
+    });
+    assert.equal(multiRes.status, 201);
+    const multiOrder = await multiRes.json();
+    assert.equal(multiOrder.copies, 7);
+    assert.equal(multiOrder.amountPaise, 7000);
+
+    // 4. Create print order (1 copy B/W = ₹10.00 = 1000 paise)
     const form = new FormData();
     form.append('file', new Blob([await makePdfBuf()], { type: 'application/pdf' }), 'card.pdf');
     form.append('docType', 'aadhaar');

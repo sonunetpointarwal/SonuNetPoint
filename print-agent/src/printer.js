@@ -13,7 +13,7 @@ export function buildSumatraArgs({ pdfPath, printerName, copies = 1, colorMode =
     args.push('-print-to-default');
   }
 
-  const safeCopies = Math.max(1, Math.min(5, Number.parseInt(copies, 10) || 1));
+  const safeCopies = Math.max(1, Math.min(50, Number.parseInt(copies, 10) || 1));
   const colorSetting = colorMode === 'color' ? 'color' : 'monochrome';
   args.push('-print-settings', `${safeCopies}x,${colorSetting},fit`);
   args.push('-silent');

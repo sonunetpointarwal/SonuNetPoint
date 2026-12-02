@@ -33,12 +33,12 @@ test('buildSumatraArgs formats default/named printer, copies, and color mode', (
   const colorNamed = buildSumatraArgs({
     pdfPath: 'C:\\tmp\\job2.pdf',
     printerName: 'HP LaserJet Pro',
-    copies: 2,
+    copies: 12,
     colorMode: 'color'
   });
   assert.deepEqual(colorNamed, [
     '-print-to', 'HP LaserJet Pro',
-    '-print-settings', '2x,color,fit',
+    '-print-settings', '12x,color,fit',
     '-silent',
     '-exit-when-done',
     'C:\\tmp\\job2.pdf'

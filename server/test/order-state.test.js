@@ -52,7 +52,8 @@ test('Pricing calculator computes exact paise for copies, pages, and color modes
   assert.equal(calculateOrderAmountPaise({ docType: 'photo', photoLayout: '4r_12', copies: 1, pages: 1, colorMode: 'color' }), 5000);
   assert.equal(calculateOrderAmountPaise({ docType: 'photo', photoLayout: '4r_full', copies: 1, pages: 1, colorMode: 'color' }), 5000);
   assert.equal(calculateOrderAmountPaise({ docType: 'photo', photoLayout: 'full_a4', copies: 1, pages: 1, colorMode: 'color' }), 12000);
-  assert.throws(() => calculateOrderAmountPaise({ copies: 6, pages: 1, colorMode: 'bw', bwPricePaise: 500, colorPricePaise: 1500 }));
+  assert.equal(calculateOrderAmountPaise({ copies: 8, pages: 1, colorMode: 'bw', bwPricePaise: 1000, colorPricePaise: 1500 }), 8000);
+  assert.throws(() => calculateOrderAmountPaise({ copies: 51, pages: 1, colorMode: 'bw', bwPricePaise: 500, colorPricePaise: 1500 }));
 });
 
 test('Full mock order flow: upload -> pay -> mock-pay -> agent poll/download -> done deletes file immediately', async () => {
