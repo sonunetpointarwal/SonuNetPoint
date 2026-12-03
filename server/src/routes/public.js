@@ -103,9 +103,9 @@ ${urls.map((u) => `  <url>
 
     const logoUrl = `${config.publicUrl}/web/assets/logo.png`;
     const html = renderDocument({
-      title: 'sonunetpoint — Sarkari Job, Result, Admit Card & Online Print',
-      description: `${siteSettings.cafeName} (sonunetpoint), ${siteSettings.contactAddress} — ${siteSettings.siteTagline}. Latest sarkari jobs, admit cards, results, online forms & instant self-service document print.`,
-      keywords: `sonunetpoint, sonu net point, sonu net point kinjer, sonu net point arwal, ${siteSettings.contactAddress}, cyber cafe arwal, sarkari vacancy, admit card, result, online print`,
+      title: 'Sonu Net Point Kinjer Arwal (sonunetpoint) — Sarkari Update, Job Vacancy, JEE, Admission & Online Print',
+      description: `${siteSettings.cafeName} (sonunetpoint, sonunetpointkinger), Kinjer / Kinger, Arwal, Bihar — Sarkari update, job information, latest vacancy, JEE exam & college admission information, admit card, result, online cyber cafe work & instant QR print.`,
+      keywords: `sonunetpoint, sonu net point, sonu net point kinjer, sonu net point kinger arwal, sonunetpointkinger arwal, ${siteSettings.contactAddress}, cyber cafe kinjer arwal, sarkari update, job information, vacancy, jee exam information, admission form, admit card, result, online print`,
       canonicalUrl: `${config.publicUrl}/`,
       defaultOgImage: logoUrl,
       googleSiteVerification: config.googleSiteVerification,
@@ -114,7 +114,14 @@ ${urls.map((u) => `  <url>
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: siteSettings.cafeName,
-          alternateName: ['sonunetpoint', 'SonuNetPoint', 'Sonu Net Point Kinjer', 'Sonu Net Point Arwal'],
+          alternateName: [
+            'sonunetpoint',
+            'SonuNetPoint',
+            'sonunetpointkinger',
+            'Sonu Net Point Kinjer Arwal',
+            'Sonu Net Point Kinger Arwal',
+            'sonunetpointkinger arwal'
+          ],
           url: `${config.publicUrl}/`,
           potentialAction: {
             '@type': 'SearchAction',
@@ -126,15 +133,28 @@ ${urls.map((u) => `  <url>
           '@context': 'https://schema.org',
           '@type': 'LocalBusiness',
           name: siteSettings.cafeName,
-          alternateName: 'sonunetpoint',
+          alternateName: ['sonunetpoint', 'sonunetpointkinger', 'Sonu Net Point Kinger Arwal'],
+          description: 'Cyber cafe in Kinjer (Kinger), Arwal, Bihar for Sarkari Update, Job Information, Vacancy, JEE & Entrance Exam Information, Admission Online Form, Admit Card, Result, and Self-Service Document Print.',
           url: `${config.publicUrl}/`,
           image: logoUrl,
           telephone: siteSettings.contactPhone ? `+91${String(siteSettings.contactPhone).replace(/\D/g, '').slice(-10)}` : undefined,
           email: siteSettings.contactEmail || undefined,
           priceRange: '₹10 - ₹120',
+          areaServed: ['Kinjer', 'Kinger', 'Arwal', 'Bihar'],
+          knowsAbout: [
+            'Sarkari Update',
+            'Job Information',
+            'Government Vacancy',
+            'JEE Exam Information',
+            'College Admission Form',
+            'Admit Card',
+            'Exam Result',
+            'Cyber Cafe Services',
+            'Document Print'
+          ],
           address: {
             '@type': 'PostalAddress',
-            streetAddress: 'Kinjer',
+            streetAddress: 'Kinjer (Kinger)',
             addressLocality: 'Arwal',
             addressRegion: 'Bihar',
             addressCountry: 'IN'
@@ -167,6 +187,14 @@ ${urls.map((u) => `  <url>
               acceptedAnswer: {
                 '@type': 'Answer',
                 text: 'Nahi. Print complete hote hi PDF aur uploaded photos server aur local PC se permanently delete ho jati hain.'
+              }
+            },
+            {
+              '@type': 'Question',
+              name: 'Sonu Net Point Kinjer (Kinger), Arwal par kaun-kaun si cyber cafe services milti hain?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yahan Sarkari Update, Job Information, Vacancy forms, JEE aur entrance exam information, College Admission online forms, Admit Card, Result, PAN/Aadhaar print aur instant QR printout milta hai.'
               }
             }
           ]

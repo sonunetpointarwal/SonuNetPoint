@@ -193,10 +193,11 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
     <div class="info-card">
       <div class="info-col">
         <h2 id="info-heading">About ${escapeHtml(siteSettings.cafeName)} (sonunetpoint)</h2>
-        <p><strong>${escapeHtml(siteSettings.cafeName)} (sonunetpoint)</strong> — ${escapeHtml(siteSettings.contactAddress)} par aap naye Sarkari Vacancy forms, Admit Cards, Board/University Results, Answer Keys, aur Scholarships ki sahi jankari pa sakte hain — saath hi bina line mein lage phone se document scan karke turant printout nikaal sakte hain.</p>
+        <p><strong>${escapeHtml(siteSettings.cafeName)} (sonunetpoint / sonunetpointkinger)</strong> — Kinjer (Kinger), Arwal, Bihar (${escapeHtml(siteSettings.contactAddress)}) par aap naye Sarkari Update, Job Information, Vacancy forms, JEE &amp; Entrance Exam Information, College Admission forms, Admit Cards, Results, aur Scholarships ki sahi jankari pa sakte hain — saath hi sabhi cyber cafe work aur bina line mein lage phone se instant QR printout nikaal sakte hain.</p>
         <div class="info-badges">
-          <span class="pill-chip chip-cream">Online Form Fill-Up</span>
-          <span class="pill-chip chip-cream">Aadhaar / PAN Lamination</span>
+          <span class="pill-chip chip-cream">Sarkari Update &amp; Vacancy</span>
+          <span class="pill-chip chip-cream">JEE &amp; Admission Form</span>
+          <span class="pill-chip chip-cream">Cyber Cafe Work</span>
           <span class="pill-chip chip-cream">Self-Service QR Print</span>
         </div>
       </div>
@@ -215,6 +216,10 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
           <details class="faq-item">
             <summary>Naye form aur result updates kab aate hain?</summary>
             <p>Sabhi verified job vacancies, admit cards aur results har roz ${escapeHtml(siteSettings.cafeName)} portal par update kiye jate hain.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Sonu Net Point Kinjer (Kinger), Arwal par kaun-kaun si cyber cafe services milti hain?</summary>
+            <p>Yahan Sarkari Update, Job Information, Vacancy forms, JEE aur entrance exam information, College Admission online forms, Admit Card, Result, PAN/Aadhaar print aur instant QR printout milta hai.</p>
           </details>
         </div>
       </div>
