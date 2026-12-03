@@ -120,29 +120,6 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
     </div>
   </section>
 
-  <!-- Prominent Self-Service Print Banner linking to /print -->
-  <section class="page-shell print-banner-section" aria-labelledby="print-banner-heading">
-    <div class="print-feature-banner">
-      <div class="print-banner-copy">
-        <span class="pill-chip chip-white">🖨️ Self-Service Print Counter</span>
-        <h2 id="print-banner-heading">Phone Se Document Scan Karein &amp; Instant Print Nikaalein</h2>
-        <p>Aadhaar (Front + Back 1 A4 par), PAN, Driving Licence, Voter ID, Passport Photo ya PDF upload karein — CamScanner auto-crop, UPI payment aur turant automatic print. Print ke baad data turant delete hota hai.</p>
-        <div class="print-banner-actions">
-          <a href="/print" class="btn-pill btn-orange btn-lg">
-            ${getCategoryIconSvg('printer')}
-            <span>Start Self-Service Print (/print) →</span>
-          </a>
-        </div>
-      </div>
-      <div class="print-banner-steps" aria-label="How print service works">
-        <div class="mini-step-pill"><strong>1.</strong> Scan / Upload</div>
-        <div class="mini-step-pill"><strong>2.</strong> Auto-Crop A4</div>
-        <div class="mini-step-pill"><strong>3.</strong> Pay UPI</div>
-        <div class="mini-step-pill"><strong>4.</strong> Print &amp; Auto-Delete</div>
-      </div>
-    </div>
-  </section>
-
   <div class="page-shell">${renderAdSlot('ad_home_mid', siteSettings)}</div>
 
   <!-- 3-Column Latest Updates Grid (cloned from reference structure, empty until admin publishes) -->
@@ -193,7 +170,7 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
     <div class="info-card">
       <div class="info-col">
         <h2 id="info-heading">About ${escapeHtml(siteSettings.cafeName)} (sonunetpoint)</h2>
-        <p><strong>${escapeHtml(siteSettings.cafeName)} (sonunetpoint / sonunetpointkinger)</strong> — Kinjer (Kinger), Arwal, Bihar (${escapeHtml(siteSettings.contactAddress)}) par aap naye Sarkari Update, Job Information, Vacancy forms, JEE &amp; Entrance Exam Information, College Admission forms, Admit Cards, Results, aur Scholarships ki sahi jankari pa sakte hain — saath hi sabhi cyber cafe work aur bina line mein lage phone se instant QR printout nikaal sakte hain.</p>
+        <p><strong>${escapeHtml(siteSettings.cafeName)} (sonunetpoint / sonunetpointkinger)</strong> — ${escapeHtml(siteSettings.contactAddress)} (Kinger) par aap naye Sarkari Update, Job Information, Vacancy forms, JEE &amp; Entrance Exam Information, College Admission forms, Admit Cards, Results, aur Scholarships ki sahi jankari pa sakte hain — saath hi sabhi cyber cafe work aur bina line mein lage phone se instant QR printout nikaal sakte hain.</p>
         <div class="info-badges">
           <span class="pill-chip chip-cream">Sarkari Update &amp; Vacancy</span>
           <span class="pill-chip chip-cream">JEE &amp; Admission Form</span>
@@ -222,6 +199,29 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
             <p>Yahan Sarkari Update, Job Information, Vacancy forms, JEE aur entrance exam information, College Admission online forms, Admit Card, Result, PAN/Aadhaar print aur instant QR printout milta hai.</p>
           </details>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prominent Self-Service Print Banner linking to /print -->
+  <section class="page-shell print-banner-section" aria-labelledby="print-banner-heading">
+    <div class="print-feature-banner">
+      <div class="print-banner-copy">
+        <span class="pill-chip chip-white">🖨️ Self-Service Print Counter</span>
+        <h2 id="print-banner-heading">Phone Se Document Scan Karein &amp; Instant Print Nikaalein</h2>
+        <p>Aadhaar (Front + Back 1 A4 par), PAN, Driving Licence, Voter ID, Passport Photo ya PDF upload karein — CamScanner auto-crop, UPI payment aur turant automatic print. Print ke baad data turant delete hota hai.</p>
+        <div class="print-banner-actions">
+          <a href="/print" class="btn-pill btn-orange btn-lg">
+            ${getCategoryIconSvg('printer')}
+            <span>Start Self-Service Print (/print) →</span>
+          </a>
+        </div>
+      </div>
+      <div class="print-banner-steps" aria-label="How print service works">
+        <div class="mini-step-pill"><strong>1.</strong> Scan / Upload</div>
+        <div class="mini-step-pill"><strong>2.</strong> Auto-Crop A4</div>
+        <div class="mini-step-pill"><strong>3.</strong> Pay UPI</div>
+        <div class="mini-step-pill"><strong>4.</strong> Print &amp; Auto-Delete</div>
       </div>
     </div>
   </section>`;
