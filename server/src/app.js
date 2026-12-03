@@ -218,10 +218,11 @@ export function createApp(config, options = {}) {
   // Public Site Routes & Helper
   const publicBundle = createPublicRoutes({ db, config });
 
-  // Dynamic public CSP: strict 'self' unless admin explicitly enabled ad scripts
+  // Dynamic public CSP: strict 'self' unless admin explicitly enabled ad scripts or ADSENSE_CLIENT_ID is set
   const publicPortalCsp = (req, res, next) => {
     const settings = db.getSiteSettings();
-    const adsActive = hasAnyEnabledAd(settings);
+    const hasEnvAdsense = /^ca-pub-\d{10,}$/.test(config.adsenseClientId || '');
+    const adsActive = hasAnyEnabledAd(settings) || hasEnvAdsense;
     const directives = adsActive
       ? {
           ...baseCspDirectives,
@@ -232,10 +233,25 @@ export function createApp(config, options = {}) {
             'https://partner.googleadservices.com',
             'https://tpc.googlesyndication.com',
             'https://www.googletagservices.com',
-            'https://adservice.google.com'
+            'https://adservice.google.com',
+            'https://ep1.adtrafficquality.google',
+            'https://ep2.adtrafficquality.google'
           ],
           styleSrc: [...fontStyleHosts, "'unsafe-inline'"],
-          frameSrc: ["'self'", 'https://googleads.g.doubleclick.net', 'https://tpc.googlesyndication.com']
+          connectSrc: [
+            "'self'",
+            'https://pagead2.googlesyndication.com',
+            'https://googleads.g.doubleclick.net',
+            'https://ep1.adtrafficquality.google',
+            'https://ep2.adtrafficquality.google'
+          ],
+          frameSrc: [
+            "'self'",
+            'https://googleads.g.doubleclick.net',
+            'https://tpc.googlesyndication.com',
+            'https://ep2.adtrafficquality.google',
+            'https://www.google.com'
+          ]
         }
       : baseCspDirectives;
 

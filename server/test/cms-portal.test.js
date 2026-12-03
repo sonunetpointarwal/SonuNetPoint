@@ -217,9 +217,16 @@ test('Public portal empty-state UI, hidden admin isolation, CMS workflow, XSS sa
     const homeWithAd = await (await fetch(`${baseUrl}/`)).text();
     assert.ok(homeWithAd.includes('Local Sponsor Banner'));
     assert.ok(homeWithAd.includes('+91 9999900000'));
+    assert.ok(homeWithAd.includes('Connect, Follow &amp; Subscribe'));
+    assert.ok(homeWithAd.includes('Subscribe YouTube'));
 
     const printWithAd = await (await fetch(`${baseUrl}/print`)).text();
     assert.equal(printWithAd.includes('Local Sponsor Banner'), false, '/print must stay ad-free for privacy & UPI UX');
+    assert.ok(printWithAd.includes('Connect, Follow &amp; Subscribe'));
+
+    // 7b. /ads.txt endpoint
+    const adsTxtRes = await fetch(`${baseUrl}/ads.txt`);
+    assert.equal(adsTxtRes.status, 200);
 
     // 8. Non-empty category cannot be deleted
     const delNonEmptyCat = await fetch(`${adminApi}/categories/${jobsCat.id}`, {
@@ -227,6 +234,48 @@ test('Public portal empty-state UI, hidden admin isolation, CMS workflow, XSS sa
       headers
     });
     assert.equal(delNonEmptyCat.status, 409);
+  } finally {
+    server.close();
+    db.close();
+    fs.rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
+test('AdSense Auto Ads head script, responsive display ad slots, and ads.txt activate when ADSENSE_CLIENT_ID and ADSENSE_SLOT_ID are set', async () => {
+  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'adsense-test-'));
+  const config = getConfig({
+    NODE_ENV: 'test',
+    PUBLIC_URL: 'https://sonunetpoint.example',
+    DB_PATH: path.join(tmpRoot, 'test.sqlite'),
+    UPLOAD_TMP_DIR: path.join(tmpRoot, 'tmp_uploads'),
+    PUBLIC_UPLOADS_DIR: path.join(tmpRoot, 'public_uploads'),
+    ADMIN_PATH: '/sn-secret-cms-42',
+    ADMIN_USERNAME: 'cmsadmin',
+    ADMIN_PASSWORD: 'StrongCmsPassword!2026',
+    ADMIN_SESSION_SECRET: 'cms-session-secret-0123456789abcdef',
+    PAYMENT_MODE: 'mock',
+    ADSENSE_CLIENT_ID: 'ca-pub-1234567890123456',
+    ADSENSE_SLOT_ID: '9876543210'
+  });
+
+  const { app, db } = createApp(config);
+  await seedAdminFromConfig(db, config);
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  try {
+    const homeHtml = await (await fetch(`${baseUrl}/`)).text();
+    assert.ok(homeHtml.includes('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1234567890123456'));
+    assert.ok(homeHtml.includes('data-ad-client="ca-pub-1234567890123456"'));
+    assert.ok(homeHtml.includes('data-ad-slot="9876543210"'));
+    assert.ok(homeHtml.includes('adsense-display-unit'));
+
+    const printHtml = await (await fetch(`${baseUrl}/print`)).text();
+    assert.equal(printHtml.includes('adsbygoogle.js'), false, '/print must stay ad-free even when AdSense env vars are set');
+
+    const adsTxt = await (await fetch(`${baseUrl}/ads.txt`)).text();
+    assert.equal(adsTxt.trim(), 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0');
   } finally {
     server.close();
     db.close();

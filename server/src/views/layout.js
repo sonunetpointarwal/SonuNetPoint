@@ -42,7 +42,23 @@ export function getCategoryIconSvg(name) {
   return ICONS[name] || ICONS.briefcase;
 }
 
+const AUTO_DISPLAY_SLOTS = new Set([
+  'ad_header_leaderboard',
+  'ad_home_mid',
+  'ad_category_inline',
+  'ad_post_top',
+  'ad_post_mid',
+  'ad_post_bottom',
+  'ad_sidebar_top',
+  'ad_footer_top'
+]);
+
+export function hasValidAdSenseClient(siteSettings) {
+  return /^ca-pub-\d{10,}$/.test(String(siteSettings?.adsenseClientId || '').trim());
+}
+
 export function hasAnyEnabledAd(siteSettings) {
+  if (hasValidAdSenseClient(siteSettings)) return true;
   if (!siteSettings?.adSlots) return false;
   return AD_SLOT_DEFINITIONS.some((def) => {
     const slot = siteSettings.adSlots[def.id];
@@ -51,21 +67,57 @@ export function hasAnyEnabledAd(siteSettings) {
 }
 
 /**
+ * Reusable responsive Google AdSense Display Ad component.
+ * Pass real ca-pub-XXXXXXXX clientId & data-ad-slot ID (via ADSENSE_CLIENT_ID / ADSENSE_SLOT_ID).
+ */
+export function renderAdSenseDisplayAd({
+  clientId = 'ca-pub-XXXXXXXX',
+  slotId = 'XXXXXXXXXX',
+  extraClass = '',
+  format = 'auto'
+} = {}) {
+  return `<div class="adsense-display-unit ${escapeHtml(extraClass)}">
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="${escapeHtml(clientId)}"
+         data-ad-slot="${escapeHtml(slotId)}"
+         data-ad-format="${escapeHtml(format)}"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>`;
+}
+
+/**
  * Reusable <AdSlot> renderer.
- * Disabled by default and returns empty string when disabled or empty (zero empty boxes or fake ads).
+ * Uses Admin custom AdSlot HTML if enabled; otherwise falls back to responsive AdSense Display Ad
+ * when ADSENSE_CLIENT_ID and ADSENSE_SLOT_ID are configured. Remains hidden when unconfigured.
  */
 export function renderAdSlot(slotId, siteSettings, extraClass = '') {
   const slot = siteSettings?.adSlots?.[slotId];
-  if (!slot || !slot.enabled || !slot.code || !slot.code.trim()) {
+  const hasCustomCode = Boolean(slot && slot.enabled && slot.code && slot.code.trim());
+  const hasEnvDisplayAd =
+    AUTO_DISPLAY_SLOTS.has(slotId) &&
+    hasValidAdSenseClient(siteSettings) &&
+    /^\d{6,}$/.test(String(siteSettings?.adsenseSlotId || '').trim());
+
+  if (!hasCustomCode && !hasEnvDisplayAd) {
     return '';
   }
+
+  const bodyContent = hasCustomCode
+    ? slot.code
+    : renderAdSenseDisplayAd({
+        clientId: siteSettings.adsenseClientId,
+        slotId: siteSettings.adsenseSlotId
+      });
+
   const isSticky = slotId === 'ad_mobile_sticky';
   return `<aside class="ad-slot-shell ${isSticky ? 'ad-slot-sticky' : ''} ${escapeHtml(extraClass)}" data-ad-slot="${escapeHtml(slotId)}" aria-label="Sponsored advertisement">
     <div class="ad-slot-meta">
       <span>Ad</span>
       ${isSticky ? '<button type="button" class="ad-sticky-close" data-close-sticky-ad aria-label="Close bottom ad">×</button>' : ''}
     </div>
-    <div class="ad-slot-body">${slot.code}</div>
+    <div class="ad-slot-body">${bodyContent}</div>
   </aside>`;
 }
 
@@ -246,8 +298,25 @@ export function renderFooter({ siteSettings, footerCategories = [] }) {
   const waDisplay = siteSettings.contactWhatsapp || '9801854128';
   const waDigits = waDisplay.replace(/\D/g, '');
   const waHref = waDigits.length === 10 ? `https://wa.me/91${waDigits}` : `https://wa.me/${waDigits}`;
+  const youtubeUrl = socials.youtube || 'https://www.youtube.com/channel/UC6dlHHOX3yoROZIhzdH6uVA';
+  const facebookUrl = socials.facebook || 'https://www.facebook.com/profile.php?id=61596862773651';
+  const emailAddr = siteSettings.contactEmail || 'sonunetpointkinger@gmail.com';
 
   return `<footer class="site-footer">
+    <div class="footer-connect-bar" aria-label="Connect, Follow and Subscribe">
+      <div class="footer-connect-copy">
+        <strong>Connect, Follow &amp; Subscribe</strong>
+        <span>Naye Sarkari Updates, Admit Card, JEE &amp; Result alerts ke liye judhein</span>
+      </div>
+      <div class="footer-connect-actions">
+        <a href="${escapeHtml(youtubeUrl)}" target="_blank" rel="noopener noreferrer" class="connect-pill connect-yt">▶ Subscribe YouTube</a>
+        <a href="${escapeHtml(facebookUrl)}" target="_blank" rel="noopener noreferrer" class="connect-pill connect-fb">📘 Follow Facebook</a>
+        <a href="${escapeHtml(waHref)}" target="_blank" rel="noopener noreferrer" class="connect-pill connect-wa">💬 WhatsApp Connect</a>
+        ${socials.telegram ? `<a href="${escapeHtml(socials.telegram)}" target="_blank" rel="noopener noreferrer" class="connect-pill connect-tg">✈ Join Telegram</a>` : ''}
+        <a href="mailto:${escapeHtml(emailAddr)}" class="connect-pill connect-mail">✉ Gmail</a>
+      </div>
+    </div>
+
     <div class="footer-grid">
       <div class="footer-col">
         <div class="footer-brand">
@@ -329,6 +398,13 @@ export function renderDocument({
     .map((s) => `<script type="application/ld+json">${safeJsonLdString(s)}</script>`)
     .join('\n  ');
 
+  const effectiveAdsenseClient = hasValidAdSenseClient(siteSettings) ? String(siteSettings.adsenseClientId).trim() : '';
+  const autoAdsHeadHtml = showAds
+    ? (effectiveAdsenseClient
+        ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeHtml(effectiveAdsenseClient)}" crossorigin="anonymous"></script>`
+        : '<!-- Google AdSense Auto Ads placeholder: set ADSENSE_CLIENT_ID=ca-pub-XXXXXXXX in .env or Admin Settings -->')
+    : '';
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -363,6 +439,7 @@ export function renderDocument({
   <link rel="stylesheet" href="/web/assets/portal.css">
   ${extraHeadHtml}
   ${schemasHtml}
+  ${autoAdsHeadHtml}
   ${adsEnabled && siteSettings.adsGlobalHeadCode ? siteSettings.adsGlobalHeadCode : ''}
 </head>
 <body>

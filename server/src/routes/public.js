@@ -20,10 +20,27 @@ export function createPublicRoutes({ db, config }) {
 
   const buildNavData = () => {
     const siteSettings = db.getSiteSettings();
+    if (config.adsenseClientId && !siteSettings.adsenseClientId) {
+      siteSettings.adsenseClientId = config.adsenseClientId;
+    }
+    if (config.adsenseSlotId && !siteSettings.adsenseSlotId) {
+      siteSettings.adsenseSlotId = config.adsenseSlotId;
+    }
     const allCats = db.listCategories({ includeCounts: true });
     const navCategories = allCats.filter((c) => c.show_in_nav === 1);
     return { siteSettings, allCats, navCategories };
   };
+
+  // ads.txt for Google AdSense publisher verification
+  router.get('/ads.txt', (req, res) => {
+    res.type('text/plain; charset=utf-8');
+    const clientId = String(config.adsenseClientId || '').trim();
+    if (/^ca-pub-\d{10,}$/.test(clientId)) {
+      const pubId = clientId.replace(/^ca-/, '');
+      return res.send(`google.com, ${pubId}, DIRECT, f08c47fec0942fa0\n`);
+    }
+    return res.send('# Configure ADSENSE_CLIENT_ID=ca-pub-XXXXXXXX in environment variables\n');
+  });
 
   // JSON live-search API for homepage autocomplete
   router.get('/api/public/search', (req, res) => {

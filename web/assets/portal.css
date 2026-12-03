@@ -1992,3 +1992,87 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
   width: 100%;
   justify-content: center;
 }
+
+/* ==================== AdSense Responsive Display & Footer Connect Bar ==================== */
+.adsense-display-unit {
+  width: 100%;
+  overflow: hidden;
+  text-align: center;
+}
+
+.footer-connect-bar {
+  width: min(100% - 24px, var(--max-shell));
+  margin: 0 auto 1.25rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 16px;
+  border: var(--border);
+  background: var(--bg-cream);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.footer-connect-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.footer-connect-copy strong {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  color: var(--ink);
+}
+
+.footer-connect-copy span {
+  font-size: 0.84rem;
+  color: var(--ink-muted);
+}
+
+.footer-connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.connect-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.42rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 2px 0 #111111;
+}
+
+.connect-pill:hover {
+  transform: translateY(-1px);
+}
+
+.connect-yt {
+  background: #FFE4E6;
+}
+
+.connect-fb {
+  background: #E0F2FE;
+}
+
+.connect-wa {
+  background: #DCFCE7;
+}
+
+.connect-tg {
+  background: #E0E7FF;
+}
+
+.connect-mail {
+  background: #FEF3C7;
+}

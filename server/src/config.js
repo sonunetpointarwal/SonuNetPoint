@@ -96,7 +96,9 @@ export function getConfig(overrides = {}) {
     youpiAutoActivate: parseBool(env.YOUPI_AUTO_ACTIVATE, false),
     cleanupIntervalMs: parseIntPositive(env.CLEANUP_INTERVAL_MINUTES, 5) * 60 * 1000,
     unpaidTtlMs: parseIntPositive(env.UNPAID_TTL_MINUTES, 20) * 60 * 1000,
-    failedPrintTtlMs: parseIntPositive(env.FAILED_PRINT_TTL_MINUTES, 60) * 60 * 1000
+    failedPrintTtlMs: parseIntPositive(env.FAILED_PRINT_TTL_MINUTES, 60) * 60 * 1000,
+    adsenseClientId: String(env.ADSENSE_CLIENT_ID || '').trim(),
+    adsenseSlotId: String(env.ADSENSE_SLOT_ID || '').trim()
   };
 }
 
