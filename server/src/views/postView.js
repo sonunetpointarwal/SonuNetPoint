@@ -104,18 +104,6 @@ export function renderPostDetailPage({ siteSettings, post, recentPosts = [] }) {
           </div>
         </section>` : ''}
 
-        <!-- Contextual Print Service CTA -->
-        <aside class="post-print-cta">
-          <div class="post-print-cta-text">
-            <strong>Form / Admit Card / Document Printout Chahiye?</strong>
-            <p>Phone se scan karein aur ${escapeHtml(siteSettings.cafeName)} (${escapeHtml(siteSettings.contactAddress)}) par turant A4 printout paayein.</p>
-          </div>
-          <a href="/print" class="btn-pill btn-orange">
-            ${getCategoryIconSvg('printer')}
-            <span>Print Now →</span>
-          </a>
-        </aside>
-
         ${renderAdSlot('ad_post_bottom', siteSettings, 'ad-in-article')}
 
         <section class="post-recent-bottom" aria-labelledby="recent-bottom-heading">

@@ -69,7 +69,6 @@ export function renderCategoryOrSearchPage({
           : 'Is category mein abhi koi post publish nahi hui hai.'}</p>
         <div class="empty-actions">
           <a href="/" class="btn-pill btn-white">← Back to Home</a>
-          <a href="/print" class="btn-pill btn-orange">Open Print Service</a>
         </div>
       </div>`;
 

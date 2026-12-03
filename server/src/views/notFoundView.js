@@ -8,7 +8,6 @@ export function renderNotFoundPage({ siteSettings, pathLabel = '' }) {
       <p>Maaf kijiye, <code>${escapeHtml(pathLabel)}</code> par koi jankari uplabdh nahi hai. Ho sakta hai link badal gaya ho ya hata diya gaya ho.</p>
       <div class="empty-actions">
         <a href="/" class="btn-pill btn-orange">← Back to ${escapeHtml(siteSettings.cafeName)} Home</a>
-        <a href="/print" class="btn-pill btn-white">Open Print Service</a>
       </div>
     </div>
   </section>`;

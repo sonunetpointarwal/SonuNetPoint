@@ -85,17 +85,6 @@ export function renderSidebar({ siteSettings, recentPosts = [] }) {
   return `<aside class="portal-sidebar" aria-label="Sidebar widgets">
     ${renderAdSlot('ad_sidebar_top', siteSettings, 'ad-sidebar-box')}
 
-    <section class="sidebar-card print-promo-mini">
-      <div class="sidebar-card-head head-orange">
-        <span class="head-ico">${getCategoryIconSvg('printer')}</span>
-        <h2>Self-Service Print</h2>
-      </div>
-      <div class="sidebar-card-body">
-        <p>Apne phone se Aadhaar, PAN, Form PDF ya Photo scan karke UPI se instant print nikaalein.</p>
-        <a href="/print" class="btn-pill btn-orange btn-block">Open Print Service →</a>
-      </div>
-    </section>
-
     <section class="sidebar-card">
       <div class="sidebar-card-head head-yellow">
         <span class="head-ico">${getCategoryIconSvg('bolt')}</span>
@@ -288,7 +277,6 @@ export function renderFooter({ siteSettings, footerCategories = [] }) {
         <ul class="footer-links footer-links-compact">
           <li><a href="/">Home</a></li>
           ${footerCategories.slice(0, 7).map((c) => `<li><a href="/category/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}
-          <li><a href="/print">Self-Service Print</a></li>
         </ul>
       </div>
 
@@ -306,7 +294,6 @@ export function renderFooter({ siteSettings, footerCategories = [] }) {
       <p>© ${new Date().getFullYear()} ${escapeHtml(siteSettings.cafeName)} • ${escapeHtml(siteSettings.contactAddress)}</p>
       <div class="footer-legal">
         <a href="/#portal-info">About &amp; Disclaimer</a>
-        <a href="/print">Print Privacy Policy</a>
       </div>
     </div>
   </footer>`;
