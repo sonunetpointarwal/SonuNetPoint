@@ -227,6 +227,8 @@ test('Public portal empty-state UI, hidden admin isolation, CMS workflow, XSS sa
     // 7b. /ads.txt endpoint
     const adsTxtRes = await fetch(`${baseUrl}/ads.txt`);
     assert.equal(adsTxtRes.status, 200);
+    assert.match(adsTxtRes.headers.get('content-type') || '', /text\/plain/i);
+    assert.equal((await adsTxtRes.text()).trim(), 'google.com, pub-2234752745300360, DIRECT, f08c47fec0942fa0');
 
     // 8. Non-empty category cannot be deleted
     const delNonEmptyCat = await fetch(`${adminApi}/categories/${jobsCat.id}`, {
