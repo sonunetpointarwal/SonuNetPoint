@@ -401,7 +401,8 @@ export function renderDocument({
   const effectiveAdsenseClient = hasValidAdSenseClient(siteSettings) ? String(siteSettings.adsenseClientId).trim() : '';
   const autoAdsHeadHtml = showAds
     ? (effectiveAdsenseClient
-        ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeHtml(effectiveAdsenseClient)}" crossorigin="anonymous"></script>`
+        ? `<meta name="google-adsense-account" content="${escapeHtml(effectiveAdsenseClient)}">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${escapeHtml(effectiveAdsenseClient)}" crossorigin="anonymous"></script>`
         : '<!-- Google AdSense Auto Ads placeholder: set ADSENSE_CLIENT_ID=ca-pub-XXXXXXXX in .env or Admin Settings -->')
     : '';
 
