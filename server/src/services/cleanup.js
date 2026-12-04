@@ -43,7 +43,11 @@ export async function runCleanupPass(db, fileStore, config, nowMs = Date.now()) 
     failedCleaned++;
   }
 
-  return { expiredCleaned, failedCleaned };
+  // Delete posts whose optional auto_delete_date (YYYY-MM-DD, IST) has passed
+  const istTodayYmd = new Date(nowMs + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
+  const postsDeleted = typeof db.deleteExpiredPosts === 'function' ? db.deleteExpiredPosts(istTodayYmd) : 0;
+
+  return { expiredCleaned, failedCleaned, postsDeleted };
 }
 
 export function startCleanupScheduler(db, fileStore, config) {

@@ -140,6 +140,7 @@ export class CafeDatabase {
         links_json TEXT NOT NULL DEFAULT '[]',
         featured_image TEXT NOT NULL DEFAULT '',
         last_date TEXT,
+        auto_delete_date TEXT,
         publish_date TEXT,
         status TEXT NOT NULL DEFAULT 'draft',
         schema_type TEXT NOT NULL DEFAULT 'Article',
@@ -183,6 +184,12 @@ export class CafeDatabase {
       this.db.exec('ALTER TABLE orders ADD COLUMN gateway_order_id TEXT;');
     }
     this.db.exec('CREATE INDEX IF NOT EXISTS idx_orders_gateway_order_id ON orders(gateway_order_id);');
+
+    const postCols = this.db.prepare('PRAGMA table_info(posts)').all().map((c) => c.name);
+    if (!postCols.includes('auto_delete_date')) {
+      this.db.exec('ALTER TABLE posts ADD COLUMN auto_delete_date TEXT;');
+    }
+    this.db.exec('CREATE INDEX IF NOT EXISTS idx_posts_auto_delete_date ON posts(auto_delete_date);');
   }
 
   _seedSettings(config) {
@@ -868,6 +875,7 @@ export class CafeDatabase {
     const links = normalizeImportantLinks(data.links);
     const featuredImage = sanitizeSafeUrl(data.featuredImage || '', '');
     const lastDate = data.lastDate ? String(data.lastDate).trim().slice(0, 30) : null;
+    const autoDeleteDate = data.autoDeleteDate ? String(data.autoDeleteDate).trim().slice(0, 10) : null;
     const schemaType = data.schemaType === 'JobPosting' ? 'JobPosting' : 'Article';
     const jobMeta = data.jobMeta && typeof data.jobMeta === 'object'
       ? {
@@ -881,9 +889,9 @@ export class CafeDatabase {
     const info = this.db.prepare(`
       INSERT INTO posts (
         title, slug, category_id, short_description, rich_content,
-        important_dates_json, links_json, featured_image, last_date,
+        important_dates_json, links_json, featured_image, last_date, auto_delete_date,
         publish_date, status, schema_type, job_meta_json, views, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
     `).run(
       title,
       finalSlug,
@@ -894,6 +902,7 @@ export class CafeDatabase {
       JSON.stringify(links),
       featuredImage,
       lastDate || null,
+      autoDeleteDate || null,
       publishDate,
       status,
       schemaType,
@@ -950,6 +959,9 @@ export class CafeDatabase {
     const lastDate = patch.lastDate !== undefined
       ? (patch.lastDate ? String(patch.lastDate).trim().slice(0, 30) : null)
       : current.last_date;
+    const autoDeleteDate = patch.autoDeleteDate !== undefined
+      ? (patch.autoDeleteDate ? String(patch.autoDeleteDate).trim().slice(0, 10) : null)
+      : current.auto_delete_date;
     const schemaType = patch.schemaType !== undefined
       ? (patch.schemaType === 'JobPosting' ? 'JobPosting' : 'Article')
       : current.schema_type;
@@ -965,7 +977,7 @@ export class CafeDatabase {
     this.db.prepare(`
       UPDATE posts
       SET title = ?, slug = ?, category_id = ?, short_description = ?, rich_content = ?,
-          important_dates_json = ?, links_json = ?, featured_image = ?, last_date = ?,
+          important_dates_json = ?, links_json = ?, featured_image = ?, last_date = ?, auto_delete_date = ?,
           publish_date = ?, status = ?, schema_type = ?, job_meta_json = ?, updated_at = ?
       WHERE id = ?
     `).run(
@@ -980,6 +992,7 @@ export class CafeDatabase {
       JSON.stringify(links),
       featuredImage,
       lastDate || null,
+      autoDeleteDate || null,
       publishDate,
       status,
       schemaType,
@@ -989,6 +1002,17 @@ export class CafeDatabase {
     );
 
     return this.getPostById(current.id);
+  }
+
+  deleteExpiredPosts(todayYmd) {
+    if (!todayYmd) return 0;
+    const info = this.db.prepare(`
+      DELETE FROM posts
+      WHERE auto_delete_date IS NOT NULL
+        AND auto_delete_date != ''
+        AND auto_delete_date < ?
+    `).run(String(todayYmd).slice(0, 10));
+    return info.changes;
   }
 
   deletePost(id) {

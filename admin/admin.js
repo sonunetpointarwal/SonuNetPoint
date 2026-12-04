@@ -58,6 +58,7 @@ const el = {
   postStatus: document.getElementById('post-status'),
   postSchema: document.getElementById('post-schema'),
   postLastDate: document.getElementById('post-last-date'),
+  postAutoDeleteDate: document.getElementById('post-auto-delete-date'),
   postPublishDate: document.getElementById('post-publish-date'),
   postShortDesc: document.getElementById('post-short-desc'),
   jobOrg: document.getElementById('job-org'),
@@ -721,6 +722,7 @@ async function loadPostIntoEditor(postId) {
   el.postStatus.value = post.status;
   el.postSchema.value = post.schema_type || 'Article';
   el.postLastDate.value = post.last_date || '';
+  el.postAutoDeleteDate.value = post.auto_delete_date || '';
   if (post.publish_date) {
     el.postPublishDate.value = post.publish_date.slice(0, 16);
   }
@@ -779,6 +781,7 @@ el.postForm.addEventListener('submit', async (e) => {
     status: finalStatus,
     schemaType: el.postSchema.value,
     lastDate: el.postLastDate.value || null,
+    autoDeleteDate: el.postAutoDeleteDate.value || null,
     publishDate: el.postPublishDate.value ? new Date(el.postPublishDate.value).toISOString() : null,
     shortDescription: el.postShortDesc.value.trim(),
     featuredImage: el.postImageUrl.value.trim(),

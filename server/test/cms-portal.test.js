@@ -7,6 +7,7 @@ import { getConfig } from '../src/config.js';
 import { createApp } from '../src/app.js';
 import { seedAdminFromConfig } from '../src/scripts/seed-admin.js';
 import { AD_SLOT_DEFINITIONS } from '../src/services/adSlots.js';
+import { runCleanupPass } from '../src/services/cleanup.js';
 
 function makeTinyPngBuffer() {
   // Valid 1x1 PNG header + bytes for magic-byte upload validation
@@ -230,7 +231,25 @@ test('Public portal empty-state UI, hidden admin isolation, CMS workflow, XSS sa
     assert.match(adsTxtRes.headers.get('content-type') || '', /text\/plain/i);
     assert.equal((await adsTxtRes.text()).trim(), 'google.com, pub-2234752745300360, DIRECT, f08c47fec0942fa0');
 
-    // 8. Non-empty category cannot be deleted
+    // 8. Optional autoDeleteDate removes expired posts while keeping posts without autoDeleteDate
+    const expiringPost = db.createPost({
+      title: 'Expiring Test Form 2026',
+      categoryId: jobsCat.id,
+      status: 'published',
+      autoDeleteDate: '2026-12-01'
+    });
+    const permanentPost = db.createPost({
+      title: 'Permanent Test Form 2026',
+      categoryId: jobsCat.id,
+      status: 'published',
+      autoDeleteDate: null
+    });
+    const cleanupRes = await runCleanupPass(db, { deleteFile: async () => {} }, config, Date.parse('2026-12-04T10:00:00Z'));
+    assert.equal(cleanupRes.postsDeleted, 1);
+    assert.equal(db.getPostById(expiringPost.id), null);
+    assert.ok(db.getPostById(permanentPost.id));
+
+    // 9. Non-empty category cannot be deleted
     const delNonEmptyCat = await fetch(`${adminApi}/categories/${jobsCat.id}`, {
       method: 'DELETE',
       headers
