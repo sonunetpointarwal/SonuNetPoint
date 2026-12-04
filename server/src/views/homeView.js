@@ -1,6 +1,6 @@
 import {
   escapeHtml,
-  formatDisplayDate,
+  formatLastDateDMY,
   getCategoryIconSvg,
   renderAdSlot
 } from './layout.js';
@@ -148,10 +148,9 @@ export function renderHomePage({ siteSettings, categoryFeeds = [], tilesCategori
                     <span class="post-dot" aria-hidden="true"></span>
                     <span class="post-item-text">
                       <span class="post-item-title">${escapeHtml(post.title)}</span>
-                      <span class="post-item-meta">
-                        ${post.last_date ? `<span class="meta-last-date">Last Date: ${escapeHtml(post.last_date)}</span>` : ''}
-                        <span>${escapeHtml(formatDisplayDate(post.publish_date))}</span>
-                      </span>
+                      ${post.last_date ? `<span class="post-item-meta">
+                        <span class="meta-last-date">Last Date: ${escapeHtml(formatLastDateDMY(post.last_date))}</span>
+                      </span>` : ''}
                     </span>
                   </a>
                 </li>`).join('')}

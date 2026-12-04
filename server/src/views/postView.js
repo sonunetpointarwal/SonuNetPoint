@@ -1,6 +1,7 @@
 import {
   escapeHtml,
   formatDisplayDate,
+  formatLastDateDMY,
   getCategoryIconSvg,
   renderAdSlot,
   renderSidebar
@@ -18,7 +19,7 @@ export function renderPostDetailPage({ siteSettings, post, recentPosts = [] }) {
   if (jobMeta.vacancies) overviewRows.push(['Total Vacancies', jobMeta.vacancies]);
   if (jobMeta.qualification) overviewRows.push(['Qualification', jobMeta.qualification]);
   if (jobMeta.location) overviewRows.push(['Location', jobMeta.location]);
-  if (post.last_date) overviewRows.push(['Last Date', post.last_date]);
+  if (post.last_date) overviewRows.push(['Last Date', formatLastDateDMY(post.last_date)]);
 
   return `<div class="page-shell">
     <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -35,7 +36,7 @@ export function renderPostDetailPage({ siteSettings, post, recentPosts = [] }) {
           <div class="post-meta-pills">
             <a href="/category/${escapeHtml(post.category_slug)}" class="cat-badge tile-${escapeHtml(post.category_color || 'yellow')}">${escapeHtml(post.category_name)}</a>
             <span class="pill-chip chip-cream">Published: ${escapeHtml(formatDisplayDate(post.publish_date || post.created_at))}</span>
-            ${post.last_date ? `<span class="pill-chip chip-pink">Last Date: ${escapeHtml(post.last_date)}</span>` : ''}
+            ${post.last_date ? `<span class="pill-chip chip-pink">Last Date: ${escapeHtml(formatLastDateDMY(post.last_date))}</span>` : ''}
           </div>
           <h1 id="post-h1" class="post-main-title">${escapeHtml(post.title)}</h1>
           ${post.short_description ? `<p class="post-lead">${escapeHtml(post.short_description)}</p>` : ''}

@@ -1,6 +1,7 @@
 import {
   escapeHtml,
   formatDisplayDate,
+  formatLastDateDMY,
   getCategoryIconSvg,
   renderAdSlot,
   renderSidebar
@@ -41,7 +42,7 @@ export function renderCategoryOrSearchPage({
       <div class="archive-post-meta">
         <a href="/category/${escapeHtml(post.category_slug)}" class="cat-badge tile-${escapeHtml(post.category_color || 'yellow')}">${escapeHtml(post.category_name)}</a>
         <span class="meta-date">${escapeHtml(formatDisplayDate(post.publish_date || post.created_at))}</span>
-        ${post.last_date ? `<span class="meta-last-date">Last Date: ${escapeHtml(post.last_date)}</span>` : ''}
+        ${post.last_date ? `<span class="meta-last-date">Last Date: ${escapeHtml(formatLastDateDMY(post.last_date))}</span>` : ''}
       </div>
       <h2 class="archive-post-title">
         <a href="/post/${escapeHtml(post.slug)}">${escapeHtml(post.title)}</a>
