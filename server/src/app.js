@@ -69,15 +69,34 @@ export function createApp(config, options = {}) {
     });
   }
 
-  // Strict CORS allowlist (always allow same-origin host)
+  // Strict CORS allowlist (always allow same-origin host or forwarded Vercel/proxy host)
   app.use((req, res, next) => {
     const origin = req.headers.origin;
     const reqOrigin = `${req.protocol}://${req.get('host')}`;
-    if (!origin || origin === reqOrigin || config.allowedOrigins.includes(origin)) {
+    const fwdHost = String(req.headers['x-forwarded-host'] || '').split(',')[0].trim();
+    const fwdOrigin = fwdHost ? `https://${fwdHost}` : '';
+    if (
+      !origin ||
+      origin === reqOrigin ||
+      (fwdOrigin && origin === fwdOrigin) ||
+      config.allowedOrigins.includes(origin)
+    ) {
       return cors({ origin: true, credentials: true })(req, res, next);
     }
     return res.status(403).json({ error: 'CORS origin not allowed' });
   });
+
+  // Trigger optional Neon DB snapshot sync after mutating requests succeed
+  if (typeof options.onDbMutate === 'function') {
+    app.use((req, res, next) => {
+      if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method)) {
+        res.on('finish', () => {
+          if (res.statusCode < 500) options.onDbMutate();
+        });
+      }
+      next();
+    });
+  }
 
   // Rate limiting (general API + stricter admin login rate limit)
   const apiLimiter = rateLimit({
@@ -187,6 +206,14 @@ export function createApp(config, options = {}) {
       res.setHeader('Cache-Control', 'public, max-age=86400');
     }
   }));
+  app.get('/uploads/:filename', (req, res, next) => {
+    const asset = db.getUploadedAsset(req.params.filename);
+    if (!asset) return next();
+    res.type(asset.mime_type || 'image/png');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.send(asset.data);
+  });
 
   // Hidden Admin Dashboard (served ONLY at secret config.adminPath with strict noindex & no-store)
   const adminCsp = helmet.contentSecurityPolicy({

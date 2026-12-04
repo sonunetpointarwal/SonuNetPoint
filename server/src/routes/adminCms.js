@@ -1,3 +1,4 @@
+import path from 'node:path';
 import express from 'express';
 import { AD_SLOT_DEFINITIONS } from '../services/adSlots.js';
 
@@ -109,6 +110,7 @@ export function createAdminCmsRoutes({
         return res.status(400).json({ error: 'Image file is required.' });
       }
       const url = await publicImageStore.saveImageBuffer(req.file.buffer);
+      db.saveUploadedAsset(path.basename(url), req.file.mimetype || 'image/png', req.file.buffer);
       return res.status(201).json({ url });
     } catch (err) {
       return res.status(400).json({ error: err.message || 'Failed to save image.' });

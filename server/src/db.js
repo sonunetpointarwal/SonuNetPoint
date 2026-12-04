@@ -177,6 +177,13 @@ export class CafeDatabase {
       );
 
       CREATE INDEX IF NOT EXISTS idx_admin_sessions_exp ON admin_sessions(expires_at);
+
+      CREATE TABLE IF NOT EXISTS uploaded_assets (
+        filename TEXT PRIMARY KEY,
+        mime_type TEXT NOT NULL,
+        data BLOB NOT NULL,
+        created_at TEXT NOT NULL
+      );
     `);
 
     const orderCols = this.db.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
@@ -1013,6 +1020,22 @@ export class CafeDatabase {
         AND auto_delete_date < ?
     `).run(String(todayYmd).slice(0, 10));
     return info.changes;
+  }
+
+  saveUploadedAsset(filename, mimeType, data) {
+    const cleanName = path.basename(String(filename || ''));
+    if (!cleanName || !Buffer.isBuffer(data)) return;
+    this.db.prepare(`
+      INSERT INTO uploaded_assets (filename, mime_type, data, created_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(filename) DO UPDATE SET mime_type = excluded.mime_type, data = excluded.data
+    `).run(cleanName, String(mimeType || 'image/png'), data, new Date().toISOString());
+  }
+
+  getUploadedAsset(filename) {
+    const cleanName = path.basename(String(filename || ''));
+    if (!cleanName) return null;
+    return this.db.prepare('SELECT filename, mime_type, data FROM uploaded_assets WHERE filename = ?').get(cleanName) || null;
   }
 
   deletePost(id) {
