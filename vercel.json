@@ -2,7 +2,7 @@
   "version": 2,
   "framework": null,
   "buildCommand": "",
-  "outputDirectory": "web",
+  "outputDirectory": "vercel-empty",
   "rewrites": [
     {
       "source": "/(.*)",
