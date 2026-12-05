@@ -313,6 +313,9 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
 }
 
 @media (max-width: 1019px) {
+  .nav-print-cta {
+    display: none;
+  }
   .hamburger-btn {
     order: 1;
     flex-shrink: 0;
