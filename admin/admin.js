@@ -74,6 +74,7 @@ const el = {
   jobMaxAge: document.getElementById('job-max-age'),
   jobAgeNote: document.getElementById('job-age-note'),
   jobDocsRequired: document.getElementById('job-docs-required'),
+  jobSyllabusUrl: document.getElementById('job-syllabus-url'),
   jobSyllabus: document.getElementById('job-syllabus'),
   postImageUrl: document.getElementById('post-image-url'),
   postImageFile: document.getElementById('post-image-file'),
@@ -750,6 +751,7 @@ async function loadPostIntoEditor(postId) {
   el.jobMaxAge.value = jm.maxAge || '';
   el.jobAgeNote.value = jm.ageNote || '';
   el.jobDocsRequired.value = jm.documentsRequired || '';
+  el.jobSyllabusUrl.value = jm.syllabusUrl || '';
   el.jobSyllabus.value = jm.syllabus || '';
 
   el.postImageUrl.value = post.featured_image || '';
@@ -820,6 +822,7 @@ el.postForm.addEventListener('submit', async (e) => {
       maxAge: el.jobMaxAge.value.trim(),
       ageNote: el.jobAgeNote.value.trim(),
       documentsRequired: el.jobDocsRequired.value.trim(),
+      syllabusUrl: el.jobSyllabusUrl.value.trim(),
       syllabus: el.jobSyllabus.value.trim()
     }
   };

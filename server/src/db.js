@@ -900,6 +900,7 @@ export class CafeDatabase {
           maxAge: String(data.jobMeta.maxAge || '').trim().slice(0, 40),
           ageNote: String(data.jobMeta.ageNote || '').trim().slice(0, 200),
           documentsRequired: String(data.jobMeta.documentsRequired || '').trim().slice(0, 4000),
+          syllabusUrl: sanitizeSafeUrl(data.jobMeta.syllabusUrl || '', ''),
           syllabus: String(data.jobMeta.syllabus || '').trim().slice(0, 4000)
         }
       : {};
@@ -999,6 +1000,7 @@ export class CafeDatabase {
           maxAge: String(patch.jobMeta.maxAge || '').trim().slice(0, 40),
           ageNote: String(patch.jobMeta.ageNote || '').trim().slice(0, 200),
           documentsRequired: String(patch.jobMeta.documentsRequired || '').trim().slice(0, 4000),
+          syllabusUrl: sanitizeSafeUrl(patch.jobMeta.syllabusUrl || '', ''),
           syllabus: String(patch.jobMeta.syllabus || '').trim().slice(0, 4000)
         }
       : current.jobMeta;

@@ -43,6 +43,10 @@ export function renderPostDetailPage({ siteSettings, post, recentPosts = [] }) {
     .map((line) => line.replace(/^\s*(?:[-•]\s*)/, '').trim())
     .filter(Boolean);
 
+  const syllabusUrl = String(jobMeta.syllabusUrl || '').trim();
+  const syllabusTargetHref = syllabusUrl || (syllabusList.length ? `/post/${encodeURIComponent(post.slug)}/syllabus` : '');
+  const isExternalSyllabus = /^https?:\/\//i.test(syllabusUrl);
+
   return `<div class="page-shell">
     <nav class="breadcrumb-nav" aria-label="Breadcrumb">
       <a href="/">Home</a>
@@ -107,11 +111,11 @@ export function renderPostDetailPage({ siteSettings, post, recentPosts = [] }) {
           </div>
         </section>` : ''}
 
-        ${syllabusList.length ? `<section class="structured-box" aria-labelledby="syllabus-heading">
+        ${syllabusTargetHref ? `<section class="structured-box" aria-labelledby="syllabus-heading">
           <h2 id="syllabus-heading" class="structured-head head-pink">Syllabus &amp; Exam Pattern</h2>
           <div class="structured-pad-body" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
             <p style="margin:0;">Complete subject-wise syllabus, marks aur exam pattern dekhne ke liye click karein.</p>
-            <a href="/post/${escapeHtml(post.slug)}/syllabus" class="btn-pill btn-orange btn-sm">Click Here — View Syllabus →</a>
+            <a href="${escapeHtml(syllabusTargetHref)}"${isExternalSyllabus ? ' target="_blank" rel="noopener noreferrer"' : ''} class="btn-pill btn-orange btn-sm">Click Here — View Syllabus →</a>
           </div>
         </section>` : ''}
 
