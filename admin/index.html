@@ -229,13 +229,13 @@
 
             <div class="field-grid-2">
               <div class="field">
-                <label for="post-last-date">Last Date (Optional highlight)</label>
-                <input id="post-last-date" name="lastDate" type="date">
+                <label for="job-start-date">Start Date (Form Start Date)</label>
+                <input id="job-start-date" name="startDate" type="date">
               </div>
 
               <div class="field">
-                <label for="post-publish-date">Publish Date (Optional)</label>
-                <input id="post-publish-date" name="publishDate" type="datetime-local">
+                <label for="post-last-date">Last Date (Optional highlight)</label>
+                <input id="post-last-date" name="lastDate" type="date">
               </div>
             </div>
 
@@ -250,7 +250,7 @@
             </div>
 
             <!-- Job Meta (optional) -->
-            <details class="sub-accordion">
+            <details class="sub-accordion" open>
               <summary>Optional Vacancy Overview, Quick Dates, Age Limit, Documents &amp; Syllabus</summary>
               <div class="field-grid-2 accordion-body">
                 <div class="field">
@@ -268,10 +268,6 @@
                 <div class="field">
                   <label for="job-loc">Job Location</label>
                   <input id="job-loc" type="text" maxlength="140" value="Bihar">
-                </div>
-                <div class="field">
-                  <label for="job-start-date">Form Start Date (Quick Overview)</label>
-                  <input id="job-start-date" type="date">
                 </div>
                 <div class="field">
                   <label for="job-payment-last-date">Payment Last Date</label>
@@ -310,7 +306,7 @@
                   <textarea id="job-docs-required" rows="4" maxlength="4000" placeholder="1. Recent color scan Photograph (20kb - 100kb)&#10;2. Scan Signature (10kb - 50kb)&#10;3. 10th &amp; 12th Marksheet&#10;4. Caste / EWS / Residence Certificate"></textarea>
                 </div>
                 <div class="field" style="grid-column: 1 / -1;">
-                  <label for="job-syllabus">Syllabus &amp; Exam Pattern (Har line par ek point/subject likhein)</label>
+                  <label for="job-syllabus">Syllabus &amp; Exam Pattern (Alag /syllabus page par submit hoga — Job page par sirf redirect link dikhega)</label>
                   <textarea id="job-syllabus" rows="4" maxlength="4000" placeholder="CBT Objective Paper: 100 Questions | 100 Marks | 02 Hours&#10;General Intelligence &amp; Reasoning: 25 Qs (25 Marks)&#10;General Knowledge: 25 Qs (25 Marks)&#10;Mathematics: 25 Qs (25 Marks)&#10;English / Hindi: 25 Qs (25 Marks)"></textarea>
                 </div>
               </div>
