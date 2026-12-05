@@ -55,6 +55,44 @@ h1, h2, h3, .brand-name, .btn, .pill-chip, .tab-pill, .stat-label, .stat-val {
   cursor: not-allowed;
 }
 
+.gemini-prompt-box {
+  background: var(--bg-cream);
+  border: var(--border);
+  border-radius: 14px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.gemini-prompt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.gemini-prompt-details summary {
+  cursor: pointer;
+  font-family: var(--font-display);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.gemini-prompt-textarea {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  border: var(--border);
+  background: var(--surface);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  resize: vertical;
+}
+
 :focus-visible {
   outline: 3px solid var(--orange);
   outline-offset: 2px;

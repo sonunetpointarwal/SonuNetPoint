@@ -295,10 +295,13 @@ function renderCategorySelects() {
     const optE = document.createElement('option');
     optE.value = String(cat.id);
     optE.textContent = cat.name;
+    optE.dataset.slug = cat.slug;
+    optE.dataset.name = cat.name;
     el.postCategory.appendChild(optE);
   });
 
   if (prevFilter) el.postsCatFilter.value = prevFilter;
+  if (typeof updateGeminiPromptForCategory === 'function') updateGeminiPromptForCategory();
 }
 
 function renderCategoriesTable() {
@@ -673,6 +676,207 @@ if (btnRtUndo) btnRtUndo.addEventListener('click', undoRich);
 if (btnRtRedo) btnRtRedo.addEventListener('click', redoRich);
 updateUndoRedoButtons();
 
+const CATEGORY_PROMPT_TEMPLATES = {
+  'latest-update': {
+    schema: 'Article',
+    fields: [
+      '- Post Title',
+      '- Start Date (YYYY-MM-DD, if any)',
+      '- Last Date (YYYY-MM-DD, if any)',
+      '- Short Description (1-2 crisp lines)',
+      '- Organization / Department',
+      '- Important Dates Table Rows (Label | Value)',
+      '- Important Links Table Rows (Action | Official URL | Button Text)'
+    ],
+    htmlGuide: '<h2>Short Update</h2><p>...</p><h3>Key Highlights</h3><ul><li>...</li></ul><table><thead><tr><th>Detail</th><th>Information</th></tr></thead><tbody>...</tbody></table>'
+  },
+  jobs: {
+    schema: 'JobPosting',
+    fields: [
+      '- Post Title',
+      '- Schema Type: JobPosting',
+      '- Start Date (YYYY-MM-DD)',
+      '- Last Date (YYYY-MM-DD)',
+      '- Short Description (1-2 crisp lines)',
+      '- Organization / Board',
+      '- Total Vacancies',
+      '- Qualification',
+      '- Job Location',
+      '- Payment Last Date (YYYY-MM-DD)',
+      '- Correction / Edit Date',
+      '- Admit Card Release Date',
+      '- Result Date',
+      '- Age Limit As On Date (YYYY-MM-DD)',
+      '- Minimum Age & Maximum Age & Age Relaxation Note',
+      '- Documents Required (1 item per line)',
+      '- Syllabus & Exam Pattern (ONLY if exam pattern is given; 1 point per line — otherwise write Not Mentioned)',
+      '- Important Dates Table Rows (Label | Value)',
+      '- Important Links Table Rows (Apply Online, Official Notification PDF, Official Website)'
+    ],
+    htmlGuide: '<h2>Short Information</h2><p>...</p><h3>Application Fee</h3><table><thead><tr><th>Category</th><th>Fee (₹)</th></tr></thead><tbody>...</tbody></table><h3>Vacancy &amp; Eligibility Details</h3><table><thead><tr><th>Post Name</th><th>Total Posts</th><th>Qualification</th></tr></thead><tbody>...</tbody></table><h3>Selection Process</h3><ul><li>...</li></ul>'
+  },
+  'admit-card': {
+    schema: 'Article',
+    fields: [
+      '- Post Title (with Exam Name + Admit Card)',
+      '- Short Description (1-2 crisp lines)',
+      '- Organization / Board',
+      '- Exam Date & Admit Card Release Date',
+      '- Documents / ID Proof to carry to Exam Center (1 item per line)',
+      '- Important Dates Table Rows (Exam Date, Admit Card Date)',
+      '- Important Links Table Rows (Download Admit Card, Official Website)'
+    ],
+    htmlGuide: '<h2>Admit Card Overview</h2><p>...</p><h3>Exam Details</h3><table><thead><tr><th>Particulars</th><th>Details</th></tr></thead><tbody>...</tbody></table><h3>How to Download Admit Card</h3><ol><li>...</li></ol>'
+  },
+  result: {
+    schema: 'Article',
+    fields: [
+      '- Post Title (with Exam Name + Result)',
+      '- Short Description (1-2 crisp lines)',
+      '- Organization / Board',
+      '- Result Date',
+      '- Important Dates Table Rows (Exam Date, Result Date)',
+      '- Important Links Table Rows (Download Result / Merit List / Scorecard, Official Website)'
+    ],
+    htmlGuide: '<h2>Result Information</h2><p>...</p><h3>Result &amp; Cut-Off Summary</h3><table><thead><tr><th>Detail</th><th>Status / Information</th></tr></thead><tbody>...</tbody></table><h3>How to Check Result</h3><ol><li>...</li></ol>'
+  },
+  'answer-key': {
+    schema: 'Article',
+    fields: [
+      '- Post Title (with Exam Name + Answer Key)',
+      '- Last Date (Objection Last Date in YYYY-MM-DD, if mentioned)',
+      '- Short Description (1-2 crisp lines)',
+      '- Organization / Board',
+      '- Important Dates Table Rows (Exam Date, Answer Key Release Date, Objection Last Date)',
+      '- Important Links Table Rows (Download Answer Key, Raise Objection, Official Website)'
+    ],
+    htmlGuide: '<h2>Answer Key Notice</h2><p>...</p><h3>Exam &amp; Objection Details</h3><table><thead><tr><th>Detail</th><th>Information</th></tr></thead><tbody>...</tbody></table><h3>How to Download &amp; Challenge Answer Key</h3><ol><li>...</li></ol>'
+  },
+  syllabus: {
+    schema: 'Article',
+    fields: [
+      '- Post Title (with Exam Name + Syllabus & Exam Pattern)',
+      '- Short Description (1-2 crisp lines)',
+      '- Organization / Board',
+      '- Qualification (if mentioned)',
+      '- Syllabus & Exam Pattern (Subject-wise points, 1 per line)',
+      '- Important Links Table Rows (Download Official Syllabus PDF, Official Website)'
+    ],
+    htmlGuide: '<h2>Exam Pattern Overview</h2><p>...</p><table><thead><tr><th>Subject</th><th>Questions</th><th>Marks</th><th>Duration</th></tr></thead><tbody>...</tbody></table><h3>Topic-Wise Syllabus</h3><ul><li>...</li></ul>'
+  },
+  admission: {
+    schema: 'Article',
+    fields: [
+      '- Post Title',
+      '- Start Date (YYYY-MM-DD)',
+      '- Last Date (YYYY-MM-DD)',
+      '- Short Description (1-2 crisp lines)',
+      '- University / Board / Institute',
+      '- Eligibility / Qualification',
+      '- Payment Last Date (YYYY-MM-DD), Correction Date, Entrance Exam / Merit List Date',
+      '- Age Limit (ONLY if mentioned)',
+      '- Documents Required (1 item per line)',
+      '- Important Dates Table Rows',
+      '- Important Links Table Rows (Apply Online, Download Prospectus / Notice, Official Website)'
+    ],
+    htmlGuide: '<h2>Admission Overview</h2><p>...</p><h3>Application Fee</h3><table><thead><tr><th>Category</th><th>Fee (₹)</th></tr></thead><tbody>...</tbody></table><h3>Courses &amp; Eligibility</h3><table><thead><tr><th>Course / Stream</th><th>Eligibility</th></tr></thead><tbody>...</tbody></table><h3>How to Apply</h3><ol><li>...</li></ol>'
+  },
+  'sarkari-yojana': {
+    schema: 'Article',
+    fields: [
+      '- Post Title (Yojana Name)',
+      '- Start Date / Last Date (YYYY-MM-DD, if applicable)',
+      '- Short Description (1-2 crisp lines)',
+      '- Department / Ministry',
+      '- Eligibility (Who can apply)',
+      '- Documents Required (1 item per line)',
+      '- Important Dates Table Rows (if any)',
+      '- Important Links Table Rows (Online Apply Link, Official Portal, Notification)'
+    ],
+    htmlGuide: '<h2>Yojana Kya Hai?</h2><p>...</p><h3>Benefits &amp; Eligibility</h3><table><thead><tr><th>Point</th><th>Details</th></tr></thead><tbody>...</tbody></table><h3>Online Apply Kaise Karein</h3><ol><li>...</li></ol>'
+  },
+  scholarship: {
+    schema: 'Article',
+    fields: [
+      '- Post Title (Scholarship Name)',
+      '- Start Date (YYYY-MM-DD)',
+      '- Last Date (YYYY-MM-DD)',
+      '- Short Description (1-2 crisp lines)',
+      '- Department / Portal (e.g. Medhasoft / NSP / Post Matric Bihar)',
+      '- Eligibility & Family Income Limit',
+      '- Documents Required (1 item per line)',
+      '- Important Dates Table Rows',
+      '- Important Links Table Rows (Apply Online, Student Login, Check Status, Official Portal)'
+    ],
+    htmlGuide: '<h2>Scholarship Overview</h2><p>...</p><h3>Scholarship Amount &amp; Eligibility</h3><table><thead><tr><th>Class / Category</th><th>Amount / Eligibility</th></tr></thead><tbody>...</tbody></table><h3>Apply &amp; Status Check Process</h3><ol><li>...</li></ol>'
+  },
+  'bihar-rtps-online-services': {
+    schema: 'Article',
+    fields: [
+      '- Post Title (e.g. Bihar Jati / Aawasiya / Aay / NCL / EWS Online Apply)',
+      '- Short Description (1-2 crisp lines)',
+      '- Department: ServicePlus / RTPS Bihar',
+      '- Documents Required (1 item per line)',
+      '- Important Links Table Rows (Apply Online, Download Certificate, Track Application Status, Official RTPS Portal)'
+    ],
+    htmlGuide: '<h2>Service Overview</h2><p>...</p><h3>Service Details (Time &amp; Fee)</h3><table><thead><tr><th>Particulars</th><th>Details</th></tr></thead><tbody><tr><td>Application Fee</td><td>Free (₹0)</td></tr><tr><td>Delivery Time</td><td>10 Working Days</td></tr></tbody></table><h3>Online Apply &amp; Download Kaise Karein</h3><ol><li>...</li></ol>'
+  }
+};
+
+function buildCategoryGeminiPrompt(catName, catSlug) {
+  const tpl = CATEGORY_PROMPT_TEMPLATES[catSlug] || CATEGORY_PROMPT_TEMPLATES['latest-update'];
+  return [
+    `You are preparing a "${catName}" post for "Sonu Net Point" (Bihar cyber cafe & sarkari update portal).`,
+    `Read the webpage / notification / PDF I am currently viewing and extract ONLY real facts present on this page.`,
+    ``,
+    `STRICT RULES:`,
+    `1. NEVER invent or guess dates, fees, vacancies, or URLs. If something is not on the page, skip it or write "Not Mentioned".`,
+    `2. Category: ${catName} | Schema Type: ${tpl.schema}`,
+    `3. Write clear Hinglish / simple English easy for students & citizens in Bihar.`,
+    `4. Put the Full Content inside ONE \`\`\`html code block using ONLY <h2>, <h3>, <p>, <ul>, <ol>, <li>, <table>, <thead>, <tbody>, <tr>, <th>, <td>, <strong>, <a> (NO <html>, <body>, <style>, <script>).`,
+    ``,
+    `GIVE ONLY THESE FIELDS FOR "${catName.toUpperCase()}":`,
+    ...tpl.fields,
+    ``,
+    `FULL CONTENT HTML STRUCTURE (Paste in Admin -> "HTML Code Mode"):`,
+    '```html',
+    tpl.htmlGuide,
+    '```'
+  ].join('\n');
+}
+
+function updateGeminiPromptForCategory() {
+  const boxTitle = document.getElementById('gemini-prompt-title');
+  const boxText = document.getElementById('gemini-prompt-text');
+  if (!boxTitle || !boxText || !el.postCategory) return;
+  const opt = el.postCategory.options[el.postCategory.selectedIndex];
+  const catName = opt?.dataset?.name || opt?.textContent || 'Latest Update';
+  const catSlug = opt?.dataset?.slug || 'latest-update';
+  boxTitle.textContent = `🤖 Ask Gemini Prompt (${catName})`;
+  boxText.value = buildCategoryGeminiPrompt(catName, catSlug);
+}
+
+el.postCategory.addEventListener('change', updateGeminiPromptForCategory);
+
+const btnCopyGeminiPrompt = document.getElementById('btn-copy-gemini-prompt');
+if (btnCopyGeminiPrompt) {
+  btnCopyGeminiPrompt.addEventListener('click', async () => {
+    const boxText = document.getElementById('gemini-prompt-text');
+    if (!boxText) return;
+    try {
+      await navigator.clipboard.writeText(boxText.value);
+    } catch {
+      boxText.select();
+      document.execCommand('copy');
+    }
+    const prev = btnCopyGeminiPrompt.textContent;
+    btnCopyGeminiPrompt.textContent = '✅ Copied!';
+    setTimeout(() => {
+      btnCopyGeminiPrompt.textContent = prev;
+    }, 1800);
+  });
+}
+
 function setHtmlSourceMode(enabled) {
   state.htmlSourceMode = enabled;
   if (enabled) {
@@ -820,6 +1024,7 @@ function resetPostEditor() {
   syncImagePreview();
   el.postSaveMsg.textContent = '';
   el.postSaveErr.hidden = true;
+  updateGeminiPromptForCategory();
 }
 
 el.btnEditorReset.addEventListener('click', resetPostEditor);
@@ -846,6 +1051,7 @@ async function loadPostIntoEditor(postId) {
   el.postSlug.value = post.slug;
   state.slugManuallyEdited = true;
   el.postCategory.value = String(post.category_id);
+  updateGeminiPromptForCategory();
   el.postStatus.value = post.status;
   el.postSchema.value = post.schema_type || 'Article';
   el.postLastDate.value = post.last_date || '';
