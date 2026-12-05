@@ -4,6 +4,7 @@ import { renderHomePage } from '../views/homeView.js';
 import { renderCategoryOrSearchPage } from '../views/categoryView.js';
 import { renderPostDetailPage } from '../views/postView.js';
 import { renderNotFoundPage } from '../views/notFoundView.js';
+import { renderAgeCalculatorPage } from '../views/ageCalculatorView.js';
 
 function xmlEscape(val) {
   return String(val ?? '').replace(/[<>&'"]/g, (ch) => ({
@@ -82,6 +83,7 @@ export function createPublicRoutes({ db, config }) {
     const urls = [
       { loc: `${config.publicUrl}/`, changefreq: 'daily', priority: '1.0' },
       { loc: `${config.publicUrl}/print`, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${config.publicUrl}/age-calculator`, changefreq: 'monthly', priority: '0.8' },
       ...categories.map((c) => ({
         loc: `${config.publicUrl}/category/${encodeURIComponent(c.slug)}`,
         lastmod: c.updated_at,
@@ -223,6 +225,44 @@ ${urls.map((u) => `  <url>
       activePath: '/',
       showAds: true,
       bodyHtml
+    });
+    res.type('text/html; charset=utf-8').send(html);
+  });
+
+  // Dedicated Age Calculator Page
+  router.get('/age-calculator', (req, res) => {
+    const { siteSettings, allCats, navCategories } = buildNavData();
+    const rawAsOn = String(req.query.asOn || '').trim();
+    let initialAsOn = '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(rawAsOn)) {
+      initialAsOn = rawAsOn;
+    } else if (/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/.test(rawAsOn)) {
+      const m = rawAsOn.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+      initialAsOn = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+    }
+    const initialMinAge = String(req.query.min || '').replace(/\D/g, '').slice(0, 3);
+    const initialMaxAge = String(req.query.max || '').replace(/\D/g, '').slice(0, 3);
+
+    const bodyHtml = renderAgeCalculatorPage({
+      siteSettings,
+      initialAsOn,
+      initialMinAge,
+      initialMaxAge
+    });
+
+    const html = renderDocument({
+      title: 'Age Calculator — Sarkari Form Age Limit Check',
+      description: `Free online Age Calculator by ${siteSettings.cafeName}. Check exact age in years, months, days and Sarkari job / admission form age eligibility.`,
+      keywords: 'age calculator, sarkari form age calculator, dob calculator, sonu net point age calculator',
+      canonicalUrl: `${config.publicUrl}/age-calculator`,
+      googleSiteVerification: config.googleSiteVerification,
+      siteSettings,
+      navCategories,
+      footerCategories: allCats,
+      activePath: '/age-calculator',
+      showAds: true,
+      bodyHtml,
+      extraFooterScripts: '<script defer src="/web/assets/age-calculator.js"></script>'
     });
     res.type('text/html; charset=utf-8').send(html);
   });

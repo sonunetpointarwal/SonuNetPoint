@@ -249,6 +249,48 @@ test('Public portal empty-state UI, hidden admin isolation, CMS workflow, XSS sa
     assert.equal(db.getPostById(expiringPost.id), null);
     assert.ok(db.getPostById(permanentPost.id));
 
+    // 8b. Post with extended Quick Overview dates, Age Limit, Documents Required, Syllabus + /age-calculator page
+    const richMetaPost = db.createPost({
+      title: 'RRB CBT Exam 2026 Full Details',
+      categoryId: jobsCat.id,
+      status: 'published',
+      lastDate: '2026-12-25',
+      jobMeta: {
+        organization: 'RRB',
+        startDate: '2026-12-05',
+        paymentLastDate: '2026-12-26',
+        correctionDate: '28/12/2026',
+        admitCardDate: '15/01/2027',
+        resultDate: 'Notified Soon',
+        ageAsOn: '2026-07-01',
+        minAge: '21 Years',
+        maxAge: '28 Years',
+        ageNote: 'For Age Relaxation See Notification.',
+        documentsRequired: '1. Recent Color Photo\n2. Signature Scan',
+        syllabus: 'CBT 100 Questions 100 Marks\nGeneral Awareness 25 Qs'
+      }
+    });
+    const richPostHtml = await (await fetch(`${baseUrl}/post/${richMetaPost.slug}`)).text();
+    assert.ok(richPostHtml.includes('Form Start Date'));
+    assert.ok(richPostHtml.includes('05/12/2026'));
+    assert.ok(richPostHtml.includes('Payment Last Date'));
+    assert.ok(richPostHtml.includes('Admit Card Release Date'));
+    assert.ok(richPostHtml.includes('Result Date'));
+    assert.ok(richPostHtml.includes('Age Limit &amp; Eligibility'));
+    assert.ok(richPostHtml.includes('/age-calculator?asOn=2026-07-01&amp;min=21&amp;max=28'));
+    assert.ok(richPostHtml.includes('Documents Required'));
+    assert.ok(richPostHtml.includes('Recent Color Photo'));
+    assert.ok(richPostHtml.includes('Syllabus &amp; Exam Pattern'));
+    assert.ok(richPostHtml.includes('CBT 100 Questions 100 Marks'));
+
+    const ageCalcRes = await fetch(`${baseUrl}/age-calculator?asOn=2026-07-01&min=21&max=28`);
+    assert.equal(ageCalcRes.status, 200);
+    const ageCalcHtml = await ageCalcRes.text();
+    assert.ok(ageCalcHtml.includes('/web/assets/age-calculator.js'));
+    assert.ok(ageCalcHtml.includes('value="2026-07-01"'));
+    assert.ok(ageCalcHtml.includes('value="21"'));
+    assert.ok(ageCalcHtml.includes('value="28"'));
+
     // 9. Non-empty category cannot be deleted
     const delNonEmptyCat = await fetch(`${adminApi}/categories/${jobsCat.id}`, {
       method: 'DELETE',

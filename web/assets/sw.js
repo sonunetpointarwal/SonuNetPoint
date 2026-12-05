@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sonunetpoint-static-v2';
+const CACHE_NAME = 'sonunetpoint-static-v3';
 const STATIC_ASSETS = [
   '/web/assets/portal.css',
   '/web/assets/portal.js',

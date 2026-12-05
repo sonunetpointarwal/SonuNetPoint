@@ -251,7 +251,7 @@
 
             <!-- Job Meta (optional) -->
             <details class="sub-accordion">
-              <summary>Optional Vacancy Overview &amp; JobPosting Schema Details</summary>
+              <summary>Optional Vacancy Overview, Quick Dates, Age Limit, Documents &amp; Syllabus</summary>
               <div class="field-grid-2 accordion-body">
                 <div class="field">
                   <label for="job-org">Organization / Board</label>
@@ -268,6 +268,50 @@
                 <div class="field">
                   <label for="job-loc">Job Location</label>
                   <input id="job-loc" type="text" maxlength="140" value="Bihar">
+                </div>
+                <div class="field">
+                  <label for="job-start-date">Form Start Date (Quick Overview)</label>
+                  <input id="job-start-date" type="date">
+                </div>
+                <div class="field">
+                  <label for="job-payment-last-date">Payment Last Date</label>
+                  <input id="job-payment-last-date" type="date">
+                </div>
+                <div class="field">
+                  <label for="job-correction-date">Correction / Edit Date</label>
+                  <input id="job-correction-date" type="text" maxlength="60" placeholder="e.g. 15/12/2026 - 18/12/2026">
+                </div>
+                <div class="field">
+                  <label for="job-admit-date">Admit Card Release Date</label>
+                  <input id="job-admit-date" type="text" maxlength="60" placeholder="e.g. As per Schedule / 10/01/2027">
+                </div>
+                <div class="field">
+                  <label for="job-result-date">Result Date</label>
+                  <input id="job-result-date" type="text" maxlength="60" placeholder="e.g. Notified Soon">
+                </div>
+                <div class="field">
+                  <label for="job-age-as-on">Age Limit As On Date</label>
+                  <input id="job-age-as-on" type="date">
+                </div>
+                <div class="field">
+                  <label for="job-min-age">Minimum Age</label>
+                  <input id="job-min-age" type="text" maxlength="40" placeholder="e.g. 18 Years">
+                </div>
+                <div class="field">
+                  <label for="job-max-age">Maximum Age</label>
+                  <input id="job-max-age" type="text" maxlength="40" placeholder="e.g. 28 Years">
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="job-age-note">Age Relaxation Note (Optional)</label>
+                  <input id="job-age-note" type="text" maxlength="200" placeholder="e.g. For Age Relaxation See Notification.">
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="job-docs-required">Documents Required (Har line par ek document likhein)</label>
+                  <textarea id="job-docs-required" rows="4" maxlength="4000" placeholder="1. Recent color scan Photograph (20kb - 100kb)&#10;2. Scan Signature (10kb - 50kb)&#10;3. 10th &amp; 12th Marksheet&#10;4. Caste / EWS / Residence Certificate"></textarea>
+                </div>
+                <div class="field" style="grid-column: 1 / -1;">
+                  <label for="job-syllabus">Syllabus &amp; Exam Pattern (Har line par ek point/subject likhein)</label>
+                  <textarea id="job-syllabus" rows="4" maxlength="4000" placeholder="CBT Objective Paper: 100 Questions | 100 Marks | 02 Hours&#10;General Intelligence &amp; Reasoning: 25 Qs (25 Marks)&#10;General Knowledge: 25 Qs (25 Marks)&#10;Mathematics: 25 Qs (25 Marks)&#10;English / Hindi: 25 Qs (25 Marks)"></textarea>
                 </div>
               </div>
             </details>

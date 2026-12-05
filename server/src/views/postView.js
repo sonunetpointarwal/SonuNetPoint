@@ -19,7 +19,29 @@ export function renderPostDetailPage({ siteSettings, post, recentPosts = [] }) {
   if (jobMeta.vacancies) overviewRows.push(['Total Vacancies', jobMeta.vacancies]);
   if (jobMeta.qualification) overviewRows.push(['Qualification', jobMeta.qualification]);
   if (jobMeta.location) overviewRows.push(['Location', jobMeta.location]);
+  if (jobMeta.startDate) overviewRows.push(['Form Start Date', formatLastDateDMY(jobMeta.startDate)]);
   if (post.last_date) overviewRows.push(['Last Date', formatLastDateDMY(post.last_date)]);
+  if (jobMeta.paymentLastDate) overviewRows.push(['Payment Last Date', formatLastDateDMY(jobMeta.paymentLastDate)]);
+  if (jobMeta.correctionDate) overviewRows.push(['Correction Date', jobMeta.correctionDate]);
+  if (jobMeta.admitCardDate) overviewRows.push(['Admit Card Release Date', jobMeta.admitCardDate]);
+  if (jobMeta.resultDate) overviewRows.push(['Result Date', jobMeta.resultDate]);
+
+  const hasAgeLimit = Boolean(jobMeta.ageAsOn || jobMeta.minAge || jobMeta.maxAge || jobMeta.ageNote);
+  const ageQueryParams = new URLSearchParams();
+  if (jobMeta.ageAsOn) ageQueryParams.set('asOn', jobMeta.ageAsOn);
+  if (jobMeta.minAge) ageQueryParams.set('min', String(jobMeta.minAge).replace(/\D/g, '') || '');
+  if (jobMeta.maxAge) ageQueryParams.set('max', String(jobMeta.maxAge).replace(/\D/g, '') || '');
+  const ageCalcHref = ageQueryParams.toString() ? `/age-calculator?${ageQueryParams.toString()}` : '/age-calculator';
+
+  const docsList = String(jobMeta.documentsRequired || '')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:\d+[\.\)]\s*|[-•]\s*)/, '').trim())
+    .filter(Boolean);
+
+  const syllabusList = String(jobMeta.syllabus || '')
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^\s*(?:[-•]\s*)/, '').trim())
+    .filter(Boolean);
 
   return `<div class="page-shell">
     <nav class="breadcrumb-nav" aria-label="Breadcrumb">
@@ -61,6 +83,37 @@ export function renderPostDetailPage({ siteSettings, post, recentPosts = [] }) {
 
         ${post.rich_content ? `<section class="post-rich-body" aria-label="Full details">
           ${post.rich_content}
+        </section>` : ''}
+
+        ${hasAgeLimit ? `<section class="structured-box" aria-labelledby="age-limit-heading">
+          <h2 id="age-limit-heading" class="structured-head head-yellow">Age Limit &amp; Eligibility</h2>
+          <div class="structured-pad-body">
+            <p class="age-calc-cta-row"><a href="${escapeHtml(ageCalcHref)}" class="age-calc-link">🧮 Age Calculator — Apni Age Check Karein →</a></p>
+            <ul class="portal-bullet-list">
+              ${jobMeta.ageAsOn ? `<li><strong>Age as on :</strong> ${escapeHtml(formatLastDateDMY(jobMeta.ageAsOn))}</li>` : ''}
+              ${jobMeta.minAge ? `<li><strong>Minimum Age:</strong> ${escapeHtml(jobMeta.minAge)}</li>` : ''}
+              ${jobMeta.maxAge ? `<li><strong>Maximum Age:</strong> <span class="text-danger-strong">${escapeHtml(jobMeta.maxAge)}</span></li>` : ''}
+              ${jobMeta.ageNote ? `<li>${escapeHtml(jobMeta.ageNote)}</li>` : ''}
+            </ul>
+          </div>
+        </section>` : ''}
+
+        ${docsList.length ? `<section class="structured-box" aria-labelledby="docs-req-heading">
+          <h2 id="docs-req-heading" class="structured-head head-green">Documents Required</h2>
+          <div class="structured-pad-body">
+            <ol class="portal-bullet-list portal-num-list">
+              ${docsList.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+            </ol>
+          </div>
+        </section>` : ''}
+
+        ${syllabusList.length ? `<section class="structured-box" aria-labelledby="syllabus-heading">
+          <h2 id="syllabus-heading" class="structured-head head-pink">Syllabus &amp; Exam Pattern</h2>
+          <div class="structured-pad-body">
+            <ul class="portal-bullet-list">
+              ${syllabusList.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+            </ul>
+          </div>
         </section>` : ''}
 
         ${renderAdSlot('ad_post_mid', siteSettings, 'ad-in-article')}

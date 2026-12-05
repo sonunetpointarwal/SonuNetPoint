@@ -65,6 +65,17 @@ const el = {
   jobVacancies: document.getElementById('job-vacancies'),
   jobQual: document.getElementById('job-qual'),
   jobLoc: document.getElementById('job-loc'),
+  jobStartDate: document.getElementById('job-start-date'),
+  jobPaymentLastDate: document.getElementById('job-payment-last-date'),
+  jobCorrectionDate: document.getElementById('job-correction-date'),
+  jobAdmitDate: document.getElementById('job-admit-date'),
+  jobResultDate: document.getElementById('job-result-date'),
+  jobAgeAsOn: document.getElementById('job-age-as-on'),
+  jobMinAge: document.getElementById('job-min-age'),
+  jobMaxAge: document.getElementById('job-max-age'),
+  jobAgeNote: document.getElementById('job-age-note'),
+  jobDocsRequired: document.getElementById('job-docs-required'),
+  jobSyllabus: document.getElementById('job-syllabus'),
   postImageUrl: document.getElementById('post-image-url'),
   postImageFile: document.getElementById('post-image-file'),
   btnClearImage: document.getElementById('btn-clear-image'),
@@ -733,6 +744,17 @@ async function loadPostIntoEditor(postId) {
   el.jobVacancies.value = jm.vacancies || '';
   el.jobQual.value = jm.qualification || '';
   el.jobLoc.value = jm.location || 'Bihar';
+  el.jobStartDate.value = jm.startDate || '';
+  el.jobPaymentLastDate.value = jm.paymentLastDate || '';
+  el.jobCorrectionDate.value = jm.correctionDate || '';
+  el.jobAdmitDate.value = jm.admitCardDate || '';
+  el.jobResultDate.value = jm.resultDate || '';
+  el.jobAgeAsOn.value = jm.ageAsOn || '';
+  el.jobMinAge.value = jm.minAge || '';
+  el.jobMaxAge.value = jm.maxAge || '';
+  el.jobAgeNote.value = jm.ageNote || '';
+  el.jobDocsRequired.value = jm.documentsRequired || '';
+  el.jobSyllabus.value = jm.syllabus || '';
 
   el.postImageUrl.value = post.featured_image || '';
   syncImagePreview();
@@ -792,7 +814,18 @@ el.postForm.addEventListener('submit', async (e) => {
       organization: el.jobOrg.value.trim(),
       vacancies: el.jobVacancies.value.trim(),
       qualification: el.jobQual.value.trim(),
-      location: el.jobLoc.value.trim()
+      location: el.jobLoc.value.trim(),
+      startDate: el.jobStartDate.value.trim(),
+      paymentLastDate: el.jobPaymentLastDate.value.trim(),
+      correctionDate: el.jobCorrectionDate.value.trim(),
+      admitCardDate: el.jobAdmitDate.value.trim(),
+      resultDate: el.jobResultDate.value.trim(),
+      ageAsOn: el.jobAgeAsOn.value.trim(),
+      minAge: el.jobMinAge.value.trim(),
+      maxAge: el.jobMaxAge.value.trim(),
+      ageNote: el.jobAgeNote.value.trim(),
+      documentsRequired: el.jobDocsRequired.value.trim(),
+      syllabus: el.jobSyllabus.value.trim()
     }
   };
 

@@ -889,7 +889,18 @@ export class CafeDatabase {
           organization: String(data.jobMeta.organization || '').trim().slice(0, 140),
           location: String(data.jobMeta.location || 'Arwal, Bihar').trim().slice(0, 140),
           vacancies: String(data.jobMeta.vacancies || '').trim().slice(0, 60),
-          qualification: String(data.jobMeta.qualification || '').trim().slice(0, 200)
+          qualification: String(data.jobMeta.qualification || '').trim().slice(0, 200),
+          startDate: String(data.jobMeta.startDate || '').trim().slice(0, 60),
+          paymentLastDate: String(data.jobMeta.paymentLastDate || '').trim().slice(0, 60),
+          correctionDate: String(data.jobMeta.correctionDate || '').trim().slice(0, 60),
+          admitCardDate: String(data.jobMeta.admitCardDate || '').trim().slice(0, 60),
+          resultDate: String(data.jobMeta.resultDate || '').trim().slice(0, 60),
+          ageAsOn: String(data.jobMeta.ageAsOn || '').trim().slice(0, 40),
+          minAge: String(data.jobMeta.minAge || '').trim().slice(0, 40),
+          maxAge: String(data.jobMeta.maxAge || '').trim().slice(0, 40),
+          ageNote: String(data.jobMeta.ageNote || '').trim().slice(0, 200),
+          documentsRequired: String(data.jobMeta.documentsRequired || '').trim().slice(0, 4000),
+          syllabus: String(data.jobMeta.syllabus || '').trim().slice(0, 4000)
         }
       : {};
 
@@ -977,7 +988,18 @@ export class CafeDatabase {
           organization: String(patch.jobMeta.organization || '').trim().slice(0, 140),
           location: String(patch.jobMeta.location || 'Arwal, Bihar').trim().slice(0, 140),
           vacancies: String(patch.jobMeta.vacancies || '').trim().slice(0, 60),
-          qualification: String(patch.jobMeta.qualification || '').trim().slice(0, 200)
+          qualification: String(patch.jobMeta.qualification || '').trim().slice(0, 200),
+          startDate: String(patch.jobMeta.startDate || '').trim().slice(0, 60),
+          paymentLastDate: String(patch.jobMeta.paymentLastDate || '').trim().slice(0, 60),
+          correctionDate: String(patch.jobMeta.correctionDate || '').trim().slice(0, 60),
+          admitCardDate: String(patch.jobMeta.admitCardDate || '').trim().slice(0, 60),
+          resultDate: String(patch.jobMeta.resultDate || '').trim().slice(0, 60),
+          ageAsOn: String(patch.jobMeta.ageAsOn || '').trim().slice(0, 40),
+          minAge: String(patch.jobMeta.minAge || '').trim().slice(0, 40),
+          maxAge: String(patch.jobMeta.maxAge || '').trim().slice(0, 40),
+          ageNote: String(patch.jobMeta.ageNote || '').trim().slice(0, 200),
+          documentsRequired: String(patch.jobMeta.documentsRequired || '').trim().slice(0, 4000),
+          syllabus: String(patch.jobMeta.syllabus || '').trim().slice(0, 4000)
         }
       : current.jobMeta;
 

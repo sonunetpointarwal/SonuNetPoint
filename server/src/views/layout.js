@@ -366,6 +366,7 @@ export function renderFooter({ siteSettings, footerCategories = [] }) {
         <h3>Categories &amp; Services</h3>
         <ul class="footer-links footer-links-compact">
           <li><a href="/">Home</a></li>
+          <li><a href="/age-calculator">Age Calculator</a></li>
           ${footerCategories.slice(0, 7).map((c) => `<li><a href="/category/${escapeHtml(c.slug)}">${escapeHtml(c.name)}</a></li>`).join('')}
         </ul>
       </div>
