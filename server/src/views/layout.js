@@ -199,6 +199,16 @@ export function renderSidebar({ siteSettings, recentPosts = [] }) {
       </div>
     </section>
 
+    <section class="sidebar-card">
+      <div class="sidebar-card-head head-green">
+        <span class="head-ico">${getCategoryIconSvg('sparkles')}</span>
+        <h2>Tools</h2>
+      </div>
+      <div class="sidebar-card-body">
+        <a href="/age-calculator" class="btn-pill btn-white btn-block sidebar-tools-link">🧮 Age Calculator →</a>
+      </div>
+    </section>
+
     <div class="sidebar-sticky-wrap">
       ${renderAdSlot('ad_sidebar_sticky', siteSettings, 'ad-sidebar-box')}
     </div>
@@ -218,6 +228,11 @@ export function renderHeader({ siteSettings, navCategories = [], activePath = '/
 
   return `<header class="site-header">
     <div class="header-inner">
+      <button type="button" id="drawer-open" class="hamburger-btn" aria-label="Open navigation menu" aria-controls="site-drawer" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span class="visually-hidden">Menu</span>
+      </button>
+
       <a class="brand-link" href="/">
         <span class="brand-logo-wrap">
           <img src="/web/assets/logo.png" alt="${escapeHtml(siteSettings.cafeName)} logo" width="44" height="44" class="brand-logo" data-logo-img>
@@ -247,10 +262,6 @@ export function renderHeader({ siteSettings, navCategories = [], activePath = '/
           ${getCategoryIconSvg('printer')}
           <span>Print Service</span>
         </a>
-        <button type="button" id="drawer-open" class="hamburger-btn" aria-label="Open navigation menu" aria-controls="site-drawer" aria-expanded="false">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-          <span class="visually-hidden">Menu</span>
-        </button>
       </div>
     </div>
 
@@ -296,6 +307,10 @@ export function renderHeader({ siteSettings, navCategories = [], activePath = '/
           <li><a href="/print" class="drawer-print-link" ${activePath.startsWith('/print') ? 'aria-current="page"' : ''}>🖨️ Print Service (QR &amp; UPI)</a></li>
           <li class="drawer-install-item" data-install-wrap hidden><button type="button" class="drawer-install-btn" data-install-app>📲 Install App (Add to Home)</button></li>
         </ul>
+        <div class="drawer-tools-section">
+          <span class="drawer-section-label">Tools</span>
+          <a href="/age-calculator" class="drawer-tool-link" ${activePath.startsWith('/age-calculator') ? 'aria-current="page"' : ''}>🧮 Age Calculator</a>
+        </div>
         <div class="drawer-meta">
           <p>${escapeHtml(siteSettings.contactAddress)}</p>
           ${siteSettings.contactPhone ? `<p>Call: ${escapeHtml(siteSettings.contactPhone)}</p>` : ''}
