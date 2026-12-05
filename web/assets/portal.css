@@ -314,7 +314,10 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
 
 @media (max-width: 1019px) {
   .header-actions .nav-print-cta {
-    display: none;
+    display: inline-flex;
+    padding: 0.34rem 0.65rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
   }
   .hamburger-btn {
     order: 1;
@@ -350,9 +353,26 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
 }
 
 @media (max-width: 480px) {
-  .nav-tools-btn {
-    padding: 0.34rem 0.65rem;
-    font-size: 0.78rem;
+  .hamburger-btn {
+    width: 36px;
+    height: 36px;
+  }
+  .nav-tools-btn,
+  .header-actions .nav-print-cta {
+    padding: 0.28rem 0.5rem;
+    font-size: 0.72rem;
+    gap: 0.25rem;
+  }
+  .header-actions .nav-print-cta svg {
+    width: 14px;
+    height: 14px;
+  }
+  .brand-logo-wrap {
+    width: 34px;
+    height: 34px;
+  }
+  .brand-title {
+    font-size: 0.84rem;
   }
 }
 
