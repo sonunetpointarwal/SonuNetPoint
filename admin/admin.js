@@ -670,9 +670,76 @@ document.getElementById('btn-rt-link').addEventListener('click', () => {
 
 document.getElementById('btn-rt-table').addEventListener('click', () => {
   el.postRichVisual.focus();
-  document.execCommand('insertHTML', false, '<table><thead><tr><th>Detail</th><th>Information</th></tr></thead><tbody><tr><td>Post Name</td><td>Update here</td></tr><tr><td>Eligibility</td><td>Update here</td></tr></tbody></table><p></p>');
+  document.execCommand('insertHTML', false, '<table><thead><tr><th>Detail</th><th>Information</th></tr></thead><tbody><tr><td>Post Name</td><td>Update here</td></tr><tr><td>Eligibility</td><td>Update here</td></tr></tbody></table><p><br></p>');
   syncRichFromVisual();
 });
+
+document.getElementById('btn-rt-fee-table').addEventListener('click', () => {
+  el.postRichVisual.focus();
+  document.execCommand(
+    'insertHTML',
+    false,
+    '<h3>Application Fee</h3><table><thead><tr><th>Category</th><th>Fee (₹)</th></tr></thead><tbody><tr><td>General / OBC / EWS</td><td>₹ 500/-</td></tr><tr><td>SC / ST / PH / Female</td><td>₹ 250/-</td></tr><tr><td>Payment Mode</td><td>Debit Card, Credit Card, Net Banking, UPI</td></tr></tbody></table><p><br></p>'
+  );
+  syncRichFromVisual();
+});
+
+document.getElementById('btn-rt-vacancy-table').addEventListener('click', () => {
+  el.postRichVisual.focus();
+  document.execCommand(
+    'insertHTML',
+    false,
+    '<h3>Vacancy Details</h3><table><thead><tr><th>Post Name</th><th>Total Posts</th><th>Eligibility / Qualification</th></tr></thead><tbody><tr><td>Post 1</td><td>100</td><td>12th Pass / Graduate</td></tr></tbody></table><p><br></p>'
+  );
+  syncRichFromVisual();
+});
+
+document.getElementById('btn-rt-add-row').addEventListener('click', () => {
+  const sel = window.getSelection();
+  let node = sel?.anchorNode || null;
+  let table = null;
+  while (node && node !== el.postRichVisual) {
+    if (node.nodeName === 'TABLE') {
+      table = node;
+      break;
+    }
+    node = node.parentNode;
+  }
+  if (!table) {
+    const tables = el.postRichVisual.querySelectorAll('table');
+    table = tables[tables.length - 1] || null;
+  }
+  if (!table) {
+    alert('Pehle koi Table insert karein ya table par click karein.');
+    return;
+  }
+  const tbody = table.querySelector('tbody') || table;
+  const refRow = table.querySelector('tr');
+  const colCount = refRow ? refRow.children.length : 2;
+  const tr = document.createElement('tr');
+  for (let i = 0; i < colCount; i++) {
+    const td = document.createElement('td');
+    td.textContent = 'Update here';
+    tr.appendChild(td);
+  }
+  tbody.appendChild(tr);
+  syncRichFromVisual();
+});
+
+document.getElementById('btn-rt-job-template').addEventListener('click', () => {
+  el.postRichVisual.focus();
+  document.execCommand(
+    'insertHTML',
+    false,
+    '<h2>Short Information</h2><p>Board / Department ke dwara nayi bharti / exam notification jari kiya gaya hai. Interested candidates apply karne se pehle official notification zaroor padhein.</p>' +
+    '<h3>Application Fee</h3><table><thead><tr><th>Category</th><th>Fee (₹)</th></tr></thead><tbody><tr><td>General / OBC / EWS</td><td>₹ 500/-</td></tr><tr><td>SC / ST / PH</td><td>₹ 250/-</td></tr></tbody></table>' +
+    '<h3>Vacancy &amp; Eligibility</h3><table><thead><tr><th>Post Name</th><th>Total Posts</th><th>Qualification</th></tr></thead><tbody><tr><td>Post Name</td><td>100</td><td>10th / 12th / Graduate</td></tr></tbody></table>' +
+    '<h3>Selection Process</h3><ul><li>Written Exam / CBT</li><li>Document Verification &amp; Medical</li></ul><p><br></p>'
+  );
+  syncRichFromVisual();
+});
+
+el.postRichVisual.addEventListener('input', syncRichFromVisual);
 
 el.postSlug.addEventListener('input', () => {
   state.slugManuallyEdited = Boolean(el.postSlug.value.trim());

@@ -1550,6 +1550,7 @@ h1, h2, h3, h4, .brand-title, .btn-pill, .pill-chip, .view-all-pill, .cat-badge 
   font-size: 0.98rem;
   line-height: 1.65;
   overflow-wrap: anywhere;
+  overflow-x: auto;
 }
 
 .post-rich-body h2,
