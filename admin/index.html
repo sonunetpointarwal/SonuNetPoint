@@ -7,6 +7,7 @@
   <meta name="sn-admin-path" content="__ADMIN_PATH__">
   <meta name="sn-admin-api" content="__ADMIN_API_PATH__">
   <title>Control Panel | Sonu Net Point</title>
+  <link rel="icon" href="/favicon.ico">
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +21,7 @@
   <header class="admin-header">
     <div class="header-inner">
       <div class="header-brand">
-        <span class="admin-mark" aria-hidden="true">SN</span>
+        <img src="/web/assets/logo.png" alt="Sonu Net Point logo" width="42" height="42" class="admin-logo-img">
         <div>
           <p class="brand-name" id="admin-cafe-name">Sonu Net Point — Panel</p>
           <p class="brand-sub">Portal CMS • Print Service • Private</p>
@@ -352,7 +353,8 @@
                 <button type="button" class="rt-btn" id="btn-rt-vacancy-table" title="Insert Vacancy Table">📋 Vacancy Table</button>
                 <button type="button" class="rt-btn" id="btn-rt-add-row" title="Add Row to Selected/Last Table">➕ Add Row</button>
                 <button type="button" class="rt-btn" id="btn-rt-job-template" title="Insert Complete Job Post Template">📝 Job Template</button>
-                <button type="button" class="rt-btn" data-cmd="removeFormat" title="Clear Formatting">Clear</button>
+                <button type="button" class="rt-btn" id="btn-rt-undo" title="Undo (1 step back)">↶ Undo</button>
+                <button type="button" class="rt-btn" id="btn-rt-redo" title="Redo (1 step forward)">↷ Redo</button>
               </div>
 
               <div

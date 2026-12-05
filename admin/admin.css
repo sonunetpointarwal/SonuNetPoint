@@ -40,6 +40,21 @@ h1, h2, h3, .brand-name, .btn, .pill-chip, .tab-pill, .stat-label, .stat-val {
   font-family: var(--font-display);
 }
 
+.admin-logo-img {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: var(--border);
+  background: var(--surface);
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.rt-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 :focus-visible {
   outline: 3px solid var(--orange);
   outline-offset: 2px;

@@ -621,9 +621,57 @@ el.postImageFile.addEventListener('change', async (e) => {
   announce('Featured image uploaded');
 });
 
-function syncRichFromVisual() {
-  el.postRichSource.value = el.postRichVisual.innerHTML;
+let richHistory = [''];
+let richHistoryIdx = 0;
+const btnRtUndo = document.getElementById('btn-rt-undo');
+const btnRtRedo = document.getElementById('btn-rt-redo');
+
+function updateUndoRedoButtons() {
+  if (btnRtUndo) btnRtUndo.disabled = richHistoryIdx <= 0;
+  if (btnRtRedo) btnRtRedo.disabled = richHistoryIdx >= richHistory.length - 1;
 }
+
+function resetRichHistory(initialHtml = '') {
+  richHistory = [String(initialHtml || '')];
+  richHistoryIdx = 0;
+  updateUndoRedoButtons();
+}
+
+function syncRichFromVisual({ skipHistory = false } = {}) {
+  const html = el.postRichVisual.innerHTML;
+  el.postRichSource.value = html;
+  if (!skipHistory && html !== richHistory[richHistoryIdx]) {
+    richHistory = richHistory.slice(0, richHistoryIdx + 1);
+    richHistory.push(html);
+    if (richHistory.length > 60) {
+      richHistory.shift();
+    }
+    richHistoryIdx = richHistory.length - 1;
+    updateUndoRedoButtons();
+  }
+}
+
+function undoRich() {
+  if (richHistoryIdx <= 0) return;
+  richHistoryIdx -= 1;
+  const html = richHistory[richHistoryIdx] ?? '';
+  el.postRichVisual.innerHTML = html;
+  el.postRichSource.value = html;
+  updateUndoRedoButtons();
+}
+
+function redoRich() {
+  if (richHistoryIdx >= richHistory.length - 1) return;
+  richHistoryIdx += 1;
+  const html = richHistory[richHistoryIdx] ?? '';
+  el.postRichVisual.innerHTML = html;
+  el.postRichSource.value = html;
+  updateUndoRedoButtons();
+}
+
+if (btnRtUndo) btnRtUndo.addEventListener('click', undoRich);
+if (btnRtRedo) btnRtRedo.addEventListener('click', redoRich);
+updateUndoRedoButtons();
 
 function setHtmlSourceMode(enabled) {
   state.htmlSourceMode = enabled;
@@ -764,6 +812,7 @@ function resetPostEditor() {
   el.jobLoc.value = 'Bihar';
   el.postRichVisual.innerHTML = '';
   el.postRichSource.value = '';
+  resetRichHistory('');
   setHtmlSourceMode(false);
   el.datesRepeater.innerHTML = '';
   el.linksRepeater.innerHTML = '';
@@ -826,6 +875,7 @@ async function loadPostIntoEditor(postId) {
 
   el.postRichVisual.innerHTML = post.rich_content || '';
   el.postRichSource.value = post.rich_content || '';
+  resetRichHistory(post.rich_content || '');
 
   (post.importantDates || []).forEach((d) => el.datesRepeater.appendChild(makeDateRow(d)));
   (post.links || []).forEach((l) => el.linksRepeater.appendChild(makeLinkRow(l)));
