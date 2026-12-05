@@ -5,6 +5,7 @@ import { renderCategoryOrSearchPage } from '../views/categoryView.js';
 import { renderPostDetailPage } from '../views/postView.js';
 import { renderNotFoundPage } from '../views/notFoundView.js';
 import { renderAgeCalculatorPage } from '../views/ageCalculatorView.js';
+import { renderPostSyllabusPage } from '../views/syllabusView.js';
 
 function xmlEscape(val) {
   return String(val ?? '').replace(/[<>&'"]/g, (ch) => ({
@@ -354,6 +355,39 @@ ${urls.map((u) => `  <url>
         perPage,
         recentPosts
       })
+    });
+    return res.type('text/html; charset=utf-8').send(html);
+  });
+
+  // Post Syllabus Detail Page (separate page for clean UX & AdSense pageviews)
+  router.get('/post/:slug/syllabus', (req, res) => {
+    const { siteSettings, allCats, navCategories } = buildNavData();
+    const post = db.getPublishedPostBySlug(req.params.slug);
+    if (!post || !String(post.jobMeta?.syllabus || '').trim()) {
+      return res.status(404).type('text/html; charset=utf-8').send(renderDocument({
+        title: 'Syllabus Not Found',
+        siteSettings,
+        navCategories,
+        footerCategories: allCats,
+        activePath: req.path,
+        showAds: false,
+        bodyHtml: renderNotFoundPage({ siteSettings, pathLabel: req.path })
+      }));
+    }
+
+    const recentPosts = db.listRecentPublishedPosts(8, post.id);
+    const canonicalUrl = `${config.publicUrl}/post/${encodeURIComponent(post.slug)}/syllabus`;
+    const html = renderDocument({
+      title: `${post.title} — Syllabus & Exam Pattern`,
+      description: `Complete Syllabus and Exam Pattern for ${post.title} at ${siteSettings.cafeName}.`,
+      canonicalUrl,
+      googleSiteVerification: config.googleSiteVerification,
+      siteSettings,
+      navCategories,
+      footerCategories: allCats,
+      activePath: `/post/${post.slug}/syllabus`,
+      showAds: true,
+      bodyHtml: renderPostSyllabusPage({ siteSettings, post, recentPosts })
     });
     return res.type('text/html; charset=utf-8').send(html);
   });

@@ -109,10 +109,9 @@ export function renderPostDetailPage({ siteSettings, post, recentPosts = [] }) {
 
         ${syllabusList.length ? `<section class="structured-box" aria-labelledby="syllabus-heading">
           <h2 id="syllabus-heading" class="structured-head head-pink">Syllabus &amp; Exam Pattern</h2>
-          <div class="structured-pad-body">
-            <ul class="portal-bullet-list">
-              ${syllabusList.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-            </ul>
+          <div class="structured-pad-body" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+            <p style="margin:0;">Complete subject-wise syllabus, marks aur exam pattern dekhne ke liye click karein.</p>
+            <a href="/post/${escapeHtml(post.slug)}/syllabus" class="btn-pill btn-orange btn-sm">Click Here — View Syllabus →</a>
           </div>
         </section>` : ''}
 

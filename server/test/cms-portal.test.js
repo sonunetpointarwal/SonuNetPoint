@@ -281,7 +281,14 @@ test('Public portal empty-state UI, hidden admin isolation, CMS workflow, XSS sa
     assert.ok(richPostHtml.includes('Documents Required'));
     assert.ok(richPostHtml.includes('Recent Color Photo'));
     assert.ok(richPostHtml.includes('Syllabus &amp; Exam Pattern'));
-    assert.ok(richPostHtml.includes('CBT 100 Questions 100 Marks'));
+    assert.ok(richPostHtml.includes(`/post/${richMetaPost.slug}/syllabus`));
+    assert.equal(richPostHtml.includes('CBT 100 Questions 100 Marks'), false, 'Syllabus details should live on separate /syllabus page');
+
+    const syllabusRes = await fetch(`${baseUrl}/post/${richMetaPost.slug}/syllabus`);
+    assert.equal(syllabusRes.status, 200);
+    const syllabusHtml = await syllabusRes.text();
+    assert.ok(syllabusHtml.includes('CBT 100 Questions 100 Marks'));
+    assert.ok(syllabusHtml.includes(`/post/${richMetaPost.slug}`));
 
     const ageCalcRes = await fetch(`${baseUrl}/age-calculator?asOn=2026-07-01&min=21&max=28`);
     assert.equal(ageCalcRes.status, 200);
