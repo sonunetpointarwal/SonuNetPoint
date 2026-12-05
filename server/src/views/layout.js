@@ -255,8 +255,8 @@ export function renderHeader({ siteSettings, navCategories = [], activePath = '/
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
           <span>Install App</span>
         </button>
-        <a href="/search" class="icon-btn" aria-label="Search updates" ${activePath.startsWith('/search') ? 'aria-current="page"' : ''}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <a href="/age-calculator" class="btn-pill btn-white nav-tools-btn" aria-label="Tools (Age Calculator)" ${activePath.startsWith('/age-calculator') ? 'aria-current="page"' : ''}>
+          <span>🧮 Tools</span>
         </a>
         <a href="/print" class="btn-pill btn-orange nav-print-cta" ${activePath.startsWith('/print') ? 'aria-current="page"' : ''}>
           ${getCategoryIconSvg('printer')}
